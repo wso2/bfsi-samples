@@ -1,0 +1,4 @@
+port = 8081
+
+# Start with an empty promotion catalog (Marketing publishes each promotion during the demo). true = the four November promotions.
+publishSeedPromotions = false

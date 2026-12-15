@@ -1,0 +1,12 @@
+{
+  "_comment": "The ICP console runtime config for the POC: points the console at icp/mock-server.mjs (https://localhost:9446). icp/start.sh copies it in; restore the console's own with git checkout ipaas/public/config.json.",
+  "VITE_GRAPHQL_URL": "https://localhost:9446/projects/1.0.0/graphql",
+  "VITE_AUTH_BASE_URL": "https://localhost:9446/auth",
+  "ASGARDEO_CLIENT_ID": "mock-client",
+  "ASGARDEO_AUTHORIZE_ENDPOINT": "https://localhost:9446/authorize",
+  "ASGARDEO_TOKEN_ENDPOINT": "https://localhost:9446/token",
+  "ASGARDEO_SCOPE": "openid profile email groups",
+  "CHOREO_BASE_API_URL": "https://localhost:9446",
+  "SUBSCRIPTIONS_API_URL": "https://localhost:9446",
+  "ENABLE_CONTEXT_ENGINE_FEATURE": "true"
+}

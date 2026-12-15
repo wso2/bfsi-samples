@@ -1,0 +1,49 @@
+{
+  "applications": [
+    {
+      "applicationNumber": "APP2026100217",
+      "cifId": "C-1042",
+      "productType": "HOME",
+      "requestedAmount": {
+        "amount": 9500000.0,
+        "currency": "LKR"
+      },
+      "purpose": "House construction in Kurunegala",
+      "applicationDate": "2026-10-02",
+      "stage": "CREDIT_REVIEW",
+      "channelCode": "BRN",
+      "decision": null
+    },
+    {
+      "applicationNumber": "APP2026081163",
+      "cifId": "C-4410",
+      "productType": "VEHICLE",
+      "requestedAmount": {
+        "amount": 6000000.0,
+        "currency": "LKR"
+      },
+      "purpose": "Purchase of a family car",
+      "applicationDate": "2026-08-11",
+      "stage": "REJECTED",
+      "channelCode": "BRN",
+      "decision": {
+        "date": "2026-08-20",
+        "reason": "Existing lease commitments"
+      }
+    },
+    {
+      "applicationNumber": "APP2026111205",
+      "cifId": "C-5347",
+      "productType": "PERSONAL",
+      "requestedAmount": {
+        "amount": 1500000.0,
+        "currency": "LKR"
+      },
+      "purpose": "Wedding expenses",
+      "applicationDate": "2026-11-12",
+      "stage": "SUBMITTED",
+      "channelCode": "MAPP",
+      "decision": null
+    }
+  ]
+}

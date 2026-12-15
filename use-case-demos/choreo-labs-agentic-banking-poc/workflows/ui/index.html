@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Offer Insights</title>
+<style>
+  :root {
+    --bg: #eef2f6; --panel: #ffffff; --ink: #0f1b2d; --muted: #5d6b7e; --line: #e1e7ef; --soft: #f5f8fb;
+    --navy: #0b1f3a; --navy-2: #13325c; --brand: #0e7c86; --brand-2: #14a3a8; --brand-soft: #e0f4f4;
+    --gold: #c99a3b; --gold-soft: #fbf3e2;
+    --agent: #7c3aed; --agent-soft: #f1eafe; --code: #0f766e; --code-soft: #ddf3ef;
+    --human: #c2410c; --human-soft: #fdeee4; --wf: #1d4ed8; --wf-soft: #e3ebfd; --sys: #64748b; --sys-soft: #eef1f5;
+    --ok: #15803d; --ok-soft: #e1f5e8; --warn: #b45309; --warn-soft: #fdf1dd; --no: #64748b; --no-soft: #eef1f5;
+    --shadow: 0 1px 2px rgba(15, 27, 45, .05), 0 6px 18px rgba(15, 27, 45, .06);
+    --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid #7fd3d6; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Header + step tabs ---------- */
+  .top { background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 60%, #0e5560 100%); color: #fff; padding: 16px 28px 0; }
+  .top-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--brand-2), #2dd4bf); display: grid; place-items: center; }
+  .top h1 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+  .badge-poc { margin-left: auto; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.28); padding: 5px 10px; border-radius: 999px; color: #d6e3f2; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+  .tab { display: flex; align-items: center; gap: 12px; text-align: left; background: transparent; border: 0; border-radius: 12px 12px 0 0; padding: 12px 16px 14px; color: #a9bbd0; cursor: pointer; position: relative; }
+  .tab:hover { background: rgba(255,255,255,.05); }
+  .tab .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 2px solid rgba(255,255,255,.25); flex: none; transition: all .3s; }
+  .tab b { display: block; color: #dbe6f3; font-size: 14.5px; }
+  .tab small { font-size: 12px; }
+  .tab.done .n { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+  .tab[aria-selected="true"] { background: var(--bg); color: var(--muted); }
+  .tab[aria-selected="true"] b { color: var(--ink); }
+  .tab[aria-selected="true"] .n { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .tab.done[aria-selected="true"] .n { background: var(--brand); border-color: var(--brand); }
+  @media (max-width: 760px) { .tab small { display: none; } .top { padding: 14px 16px 0; } .tab { padding: 10px; gap: 8px; } }
+
+  .view { padding: 28px; max-width: 1240px; margin: 0 auto; animation: fade .35s ease-out; }
+  @media (max-width: 760px) { .view { padding: 18px 16px; } }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .lead { text-align: center; max-width: 720px; margin: 4px auto 24px; }
+  .lead h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; line-height: 1.2; }
+  .lead p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); min-width: 0; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; font-weight: 600; transition: transform .08s, box-shadow .2s, background .2s; }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 17px; height: 17px; }
+  .btn.primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; box-shadow: 0 6px 16px rgba(14, 124, 134, .3); }
+  .btn.primary:hover { box-shadow: 0 8px 22px rgba(14, 124, 134, .4); }
+  .btn.big { width: 100%; padding: 15px 18px; font-size: 16px; margin-top: 14px; }
+  .btn.ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+  .btn.ghost:hover { background: var(--soft); }
+  .btn.link { background: none; border: 0; padding: 4px 0; color: var(--brand); font-weight: 600; }
+  .btn.quiet { background: none; border: 0; color: var(--muted); font-weight: 500; font-size: 13px; padding: 6px 8px; }
+  .btn[disabled] { opacity: .55; cursor: progress; }
+  .error { color: #b91c1c; font-size: 13px; margin-top: 10px; white-space: pre-wrap; text-align: center; }
+  .error:empty { display: none; }
+
+  /* ---------- Step 1: launch ---------- */
+  .launch { max-width: 720px; margin: 0 auto; }
+  .launch label { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .launch textarea { width: 100%; min-height: 130px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); padding: 14px 16px; font-size: 15px; line-height: 1.55; resize: vertical; }
+  .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 980px; margin: 26px auto 0; }
+  @media (max-width: 900px) { .principles { grid-template-columns: repeat(2, 1fr); } }
+  .pr { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; padding: 4px; }
+  .pr .pi { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; }
+  .pr .pi svg { width: 19px; height: 19px; }
+  .pr b { display: block; font-size: 14px; }
+  .pr span { font-size: 13px; color: var(--muted); }
+  .center-row { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+
+  /* ---------- Step 2: who it's for ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .kpi .v { font-size: 34px; font-weight: 750; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .kpi .l { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .kpi.hl { background: linear-gradient(135deg, #0e7c86, #14a3a8); border-color: transparent; color: #fff; }
+  .kpi.hl .l { color: #d4f3f3; }
+  .kpi.gold .v { color: var(--warn); } .kpi.ok .v { color: var(--ok); }
+  .offer-banner { display: flex; gap: 12px; align-items: center; background: linear-gradient(135deg, var(--gold-soft), #fff); border: 1px solid #f1dfb4; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+  .offer-banner .oi { width: 34px; height: 34px; border-radius: 10px; background: var(--gold); color: #fff; display: grid; place-items: center; flex: none; }
+  .offer-banner .oi svg { width: 18px; height: 18px; }
+  .offer-banner span { font-size: 14px; color: #4f4020; }
+  .offer-banner .st { margin-left: auto; flex: none; }
+  .offer-banner .search-line { display: inline-flex; gap: 6px; align-items: center; margin-top: 4px; font-size: 12.5px; color: #5b6863; }
+  .running { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--brand); }
+  .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--brand-soft); border-top-color: var(--brand); animation: spin .8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .done-pill { font-size: 12px; font-weight: 700; color: var(--ok); background: var(--ok-soft); padding: 4px 10px; border-radius: 999px; }
+  .group { margin-bottom: 16px; }
+  .group > summary, .group-h { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 4px 10px; }
+  .group > summary::-webkit-details-marker { display: none; }
+  .group-h h3, .group > summary h3 { margin: 0; font-size: 16px; }
+  .group .count { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .group .desc { color: var(--muted); font-size: 13px; }
+  .group > summary .chev { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .g-GAP .count { color: var(--warn); background: var(--warn-soft); }
+  .g-QUALIFIES .count { color: var(--ok); background: var(--ok-soft); }
+  .g-UPGRADE .count { color: var(--warn); background: var(--warn-soft); }
+  .g-UPGRADE .crow { border-left: 4px solid var(--warn); }
+  .g-NO_MATCH .count { color: var(--no); background: var(--no-soft); }
+  .rows { display: grid; gap: 8px; }
+  .crow { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; align-items: center; animation: fade .35s ease-out; }
+  .g-GAP .crow { border-left: 4px solid var(--warn); }
+  .g-QUALIFIES .crow { border-left: 4px solid var(--ok); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #fff; flex: none; }
+  .crow .who b { display: block; font-size: 15px; }
+  .crow .who span { font-size: 12.5px; color: var(--muted); }
+  .crow .state { font-size: 13px; text-align: right; }
+  .crow .state b { display: block; font-weight: 600; }
+  .crow .state span { color: var(--muted); font-size: 12px; }
+  .crow .why { grid-column: 1 / -1; font-size: 13.5px; color: #34445a; background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+  @media (max-width: 760px) { .crow { grid-template-columns: auto 1fr; } .crow .state { text-align: left; grid-column: 2; } }
+  .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+  .empty-state.compact { padding: 18px 16px 8px; }
+  .empty-state svg { width: 44px; height: 44px; color: #b4c2d3; }
+  .empty-state b { display: block; color: var(--ink); margin: 10px 0 4px; font-size: 16px; }
+
+  /* ---------- Step 3: customer experience ---------- */
+  .apps { display: flex; gap: 6px; margin-left: 10px; }
+  .apps a { color: #c9d7e8; text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,.08); }
+  .apps a:hover { background: rgba(255,255,255,.16); color: #fff; }
+  /* /app: the customer's mobile banking app on its own */
+  body.app-mode .tabs, body.app-mode .badge-poc, body.app-mode .cx > .panel, body.app-mode #backToList { display: none !important; }
+  /* Customer app theme: a light consumer look, not a back-office console */
+  body.app-mode { background: linear-gradient(180deg, #e3f4f2 0%, #f6fbfa 55%, #eef7f6 100%); min-height: 100vh; }
+  body.app-mode .top { padding-bottom: 16px; background: rgba(255,255,255,.85); color: var(--ink); border-bottom: 1px solid #d6ebe8; backdrop-filter: blur(8px); }
+  body.app-mode .top h1 { color: #0b3b3f; }
+  body.app-mode .viewing select { background: #fff; border-color: #cfe6e3; }
+  body.app-mode .phone { box-shadow: 0 30px 60px rgba(14,124,134,.22), 0 8px 20px rgba(15,27,45,.12), inset 0 0 0 2px #2a3446; }
+  body.app-mode .cx { grid-template-columns: 1fr; }
+  /* /app?embed=1: just the customer picker and the phone, for the pop-up on the team dashboards */
+  html.embed, body.embed { background: transparent !important; min-height: 0; overflow: hidden; }
+  body.embed .top { display: none; }
+  body.embed .view { padding: 10px 0 0; max-width: none; animation: none; }
+  body.embed .phone { box-shadow: 0 14px 30px rgba(11,31,58,.22), inset 0 0 0 2px #2a3446; }
+  body.embed .hint { display: none; }          /* the FreshLane purchase button stays; its hint is its tooltip */
+  .cx { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 980px) { .cx { grid-template-columns: 1fr; justify-items: center; } }
+  .cx-left { display: grid; gap: 14px; justify-items: center; width: 100%; }
+  .viewing { display: flex; gap: 8px; align-items: center; width: 340px; max-width: 100%; }
+  .viewing select { flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .phone { position: relative; width: 340px; max-width: 100%; height: 690px; border-radius: 46px; background: #0b1220; padding: 12px; box-shadow: 0 30px 60px rgba(11, 31, 58, .28), inset 0 0 0 2px #2a3446; }
+  .screen { position: relative; height: 100%; border-radius: 36px; overflow: hidden; background: #f3f6fa; display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 104px; height: 28px; border-radius: 20px; background: #0b1220; z-index: 5; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 26px 6px; font-size: 12.5px; font-weight: 600; color: #fff; background: var(--navy); }
+  .statusbar .sig { display: flex; gap: 5px; align-items: center; }
+  .app-h { background: var(--navy); color: #fff; padding: 10px 20px 70px; }
+  .app-h .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; letter-spacing: .02em; color: #cfe2f5; }
+  .app-h .brand i { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, var(--brand-2), #2dd4bf); display: inline-block; }
+  .app-h .hello { font-size: 20px; font-weight: 700; margin-top: 14px; }
+  .app-h .sub { font-size: 12px; color: #9fb3ca; }
+  .app-body { flex: 1; overflow-y: auto; padding: 0 16px 18px; margin-top: -58px; scrollbar-width: none; }
+  .app-body::-webkit-scrollbar { display: none; }
+  .bankcard { position: relative; height: 176px; border-radius: 18px; padding: 18px; color: #fff; overflow: hidden; background: linear-gradient(135deg, #334155, #0f172a); box-shadow: 0 14px 28px rgba(11, 31, 58, .35); transition: background .6s; }
+  .bankcard::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .bankcard.GOLD { background: linear-gradient(135deg, #d4a547 0%, #9a6f1f 55%, #5e420f 100%); }
+  .bankcard.PLATINUM { background: linear-gradient(135deg, #b9c2cf 0%, #6b7686 50%, #2f3743 100%); }
+  .bankcard.INFINITE { background: linear-gradient(135deg, #1e293b 0%, #0b1220 60%, #000 100%); }
+  .bankcard.CLASSIC { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+  .bankcard .row1 { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+  .bankcard .net { font-weight: 800; font-style: italic; font-size: 18px; letter-spacing: .02em; }
+  .bankcard .tier { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+  .chipimg { width: 38px; height: 28px; border-radius: 6px; margin-top: 22px; background: linear-gradient(135deg, #f6e1a3, #c9a24e); position: relative; z-index: 1; }
+  .bankcard .pan { font-family: var(--mono); letter-spacing: .14em; font-size: 15px; margin-top: 16px; position: relative; z-index: 1; }
+  .bankcard .holder { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; margin-top: 6px; position: relative; z-index: 1; }
+  .upgraded-flash { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0% { transform: scale(.96); filter: brightness(1.6); } 100% { transform: scale(1); filter: none; } }
+  .section-t { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 18px 4px 8px; }
+  .offer { border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 8px 20px rgba(11, 31, 58, .12); margin-bottom: 12px; animation: fade .5s ease-out; }
+  .offer .ribbon { background: linear-gradient(135deg, #1a2b48, #0e5560); color: #fff; padding: 12px 14px; }
+  .offer .ribbon .tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; background: var(--gold); color: #1a1205; padding: 3px 8px; border-radius: 999px; }
+  .offer .ribbon h3 { margin: 8px 0 0; font-size: 15px; line-height: 1.35; }
+  .offer .body { padding: 12px 14px 14px; font-size: 13px; color: #334155; }
+  .offer .save { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 2px; }
+  .offer .save b { font-size: 22px; color: var(--ok); letter-spacing: -.01em; }
+  .offer .save span { color: var(--muted); font-size: 12px; }
+  .offer .actions { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; margin-top: 12px; }
+  .offer .actions .btn { padding: 10px; font-size: 13px; }
+  .note { display: grid; grid-template-columns: 34px 1fr; gap: 10px; background: #fff; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; box-shadow: 0 2px 8px rgba(11, 31, 58, .06); animation: fade .45s ease-out; }
+  .note .ni { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+  .note .ni svg { width: 17px; height: 17px; }
+  .note b { display: block; font-size: 13px; }
+  .note p { margin: 2px 0 0; font-size: 12.5px; color: #475569; }
+  .note time { font-size: 11px; color: var(--muted); }
+  .phone-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 10px; }
+  .toast { position: absolute; top: 44px; left: 10px; right: 10px; z-index: 6; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 11px 12px; border-radius: 16px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); box-shadow: 0 12px 30px rgba(11, 31, 58, .3); transform: translateY(-220%); opacity: 0; transition: transform .45s cubic-bezier(.2, .9, .3, 1.2), opacity .3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .ti { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), var(--brand-2)); display: grid; place-items: center; color: #fff; }
+  .toast .ti svg { width: 16px; height: 16px; }
+  .toast b { font-size: 12.5px; display: block; }
+  .toast span { font-size: 12px; color: #475569; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .toast small { font-size: 10.5px; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* Decision trail (compact) */
+  .trail-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .trail-h h3 { margin: 0; font-size: 18px; }
+  .trail-sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { position: relative; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 0 0 10px; animation: fade .35s ease-out; }
+  .tl li::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+  .tl li:last-child::before { display: none; }
+  .tl .ai { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+  .tl .ai svg { width: 17px; height: 17px; }
+  .tl .AGENT .ai { background: var(--agent-soft); color: var(--agent); }
+  .tl .CODE .ai { background: var(--code-soft); color: var(--code); }
+  .tl .HUMAN .ai { background: var(--human-soft); color: var(--human); }
+  .tl .WORKFLOW .ai { background: var(--wf-soft); color: var(--wf); }
+  .tl .SYSTEM .ai { background: var(--sys-soft); color: var(--sys); }
+  .tl details { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-width: 0; }
+  .tl details[open] { background: #fff; box-shadow: var(--shadow); }
+  .tl summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 18px; }
+  .tl summary::-webkit-details-marker { display: none; }
+  .tl .step { font-weight: 600; font-size: 14px; }
+  .tl .who { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; margin-left: auto; white-space: nowrap; }
+  .tl .AGENT .who { color: var(--agent); } .tl .CODE .who { color: var(--code); } .tl .HUMAN .who { color: var(--human); }
+  .tl .WORKFLOW .who { color: var(--wf); } .tl .SYSTEM .who { color: var(--sys); }
+  .tl .sum { font-size: 13.5px; color: #334155; margin: 8px 0 0; }
+  .tl .ev { margin-top: 8px; }
+  .tl .ev summary { font-size: 12px; font-weight: 600; color: var(--brand); }
+  .tl pre { white-space: pre-wrap; word-break: break-word; background: #0f1b2d; color: #d6e2f0; border-radius: 9px; padding: 10px 12px; font: 11.5px/1.5 var(--mono); max-height: 260px; overflow: auto; margin: 8px 0 0; }
+  .tl time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cx-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 340px; max-width: 100%; }
+  .cx-actions .btn { flex: 1; font-size: 13.5px; padding: 11px 12px; }
+  .hint { color: var(--muted); font-size: 12.5px; width: 340px; max-width: 100%; text-align: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l-6-6 6-6"/><path d="M15 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M6.5 10v4a3 3 0 003 3H14"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 002 2h2l5 4V5L7 9H5a2 2 0 00-2 2z"/><path d="M16 8a5 5 0 010 8"/><path d="M19 5a9 9 0 010 14"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16V11a6 6 0 10-12 0v5l-2 2h16z"/><path d="M10 20a2 2 0 004 0"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-row">
+    <div class="logo"><svg width="20" height="20" style="color:#fff"><use href="#i-spark"/></svg></div>
+    <h1>Card Offer Insights</h1>
+    <nav class="apps" aria-label="Team apps"><a href="/marketing">Marketing</a><a href="/cards">Card Centre</a><a href="/app">Customer app</a></nav>
+    <span class="badge-poc">Proof of concept · Choreo Integrator</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Demo steps">
+    <button class="tab" role="tab" id="t-launch" data-view="launch"><span class="n">1</span><span><b>Launch the offer</b><small>Marketing publishes a promotion</small></span></button>
+    <button class="tab" role="tab" id="t-who" data-view="who"><span class="n">2</span><span><b>Who it's for</b><small>The agent screens every customer</small></span></button>
+    <button class="tab" role="tab" id="t-cx" data-view="cx"><span class="n">3</span><span><b>Customer experience</b><small>The customer decides in the app</small></span></button>
+  </nav>
+</header>
+
+<!-- ===== Step 1: launch ===== -->
+<section class="view" id="v-launch" role="tabpanel" aria-labelledby="t-launch">
+  <div class="lead">
+    <h2>Marketing publishes an offer.<br>The agent finds who it's really for.</h2>
+    <p>No segments, no rules to write. The agent reads the offer and every customer's card spending.</p>
+  </div>
+  <div class="launch panel">
+    <label for="promoText">The promotion, as marketing wrote it</label>
+    <textarea id="promoText"></textarea>
+    <button id="publish" class="btn primary big"><svg><use href="#i-spark"/></svg>Publish &amp; find customers</button>
+    <div id="ctlError" class="error" role="alert"></div>
+  </div>
+  <div class="principles">
+    <div class="pr"><span class="pi" style="background:var(--agent-soft);color:var(--agent)"><svg><use href="#i-spark"/></svg></span><div><b>Agents reason</b><span>They read free text and spot the habit.</span></div></div>
+    <div class="pr"><span class="pi" style="background:var(--code-soft);color:var(--code)"><svg><use href="#i-code"/></svg></span><div><b>Code verifies</b><span>Every figure and rule is re-checked.</span></div></div>
+    <div class="pr"><span class="pi" style="background:var(--wf-soft);color:var(--wf)"><svg><use href="#i-lock"/></svg></span><div><b>Private by design</b><span>No personal data reaches the model.</span></div></div>
+    <div class="pr"><span class="pi" style="background:var(--human-soft);color:var(--human)"><svg><use href="#i-user"/></svg></span><div><b>Customer decides</b><span>Nothing changes until they say yes.</span></div></div>
+  </div>
+  <div class="center-row"><button id="reset" class="btn quiet"><svg width="15" height="15"><use href="#i-reset"/></svg>Reset demo data</button></div>
+</section>
+
+<!-- ===== Step 2: who it's for ===== -->
+<section class="view" id="v-who" role="tabpanel" aria-labelledby="t-who" hidden>
+  <div class="kpis">
+    <div class="kpi hl"><div class="v" id="kScreened">0</div><div class="l" id="kScreenedL">customers shortlisted by the agent</div></div>
+    <div class="kpi gold"><div class="v" id="kGap">0</div><div class="l">card upgrade notifications</div></div>
+    <div class="kpi ok"><div class="v" id="kQual">0</div><div class="l">already eligible, notified</div></div>
+    <div class="kpi ok"><div class="v" id="kAccepted">0</div><div class="l">upgrades accepted</div></div>
+  </div>
+  <div id="offerBanner"></div>
+  <div id="campaign"></div>
+</section>
+
+<!-- ===== Step 3: customer experience ===== -->
+<section class="view" id="v-cx" role="tabpanel" aria-labelledby="t-cx" hidden>
+  <div class="cx">
+    <div class="cx-left">
+      <div class="viewing">
+        <select id="customer" aria-label="Customer">
+          <option value="C-1042">Kavin Sivakumar</option>
+        </select>
+      </div>
+      <div class="phone" aria-label="Customer's banking app">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="toast" id="toast" role="status" aria-live="polite">
+            <div class="ti"><svg><use href="#i-bell"/></svg></div>
+            <div><small>Horizon Bank · now</small><b id="toastTitle"></b><span id="toastMsg"></span></div>
+          </div>
+          <div class="statusbar"><span id="clock">9:41</span><span class="sig">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x=".5" y=".5" width="20" height="10" rx="3" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="15" height="7" rx="1.5" fill="#fff"/><rect x="21.5" y="3.5" width="2" height="4" rx="1" fill="#fff" opacity=".6"/></svg></span></div>
+          <div class="app-h">
+            <div class="brand"><i></i>HORIZON BANK</div>
+            <div class="hello" id="hello">Good morning</div>
+            <div class="sub">Your cards and offers</div>
+          </div>
+          <div class="app-body">
+            <div class="bankcard" id="card">
+              <div class="row1"><span class="net" id="net">NOVA</span><span class="tier" id="tier">—</span></div>
+              <div class="chipimg"></div>
+              <div class="pan" id="pan">•••• •••• •••• ••••</div>
+              <div class="holder" id="holder"></div>
+            </div>
+            <div id="offers"></div>
+            <div class="section-t">Activity</div>
+            <div id="notes"><div class="phone-empty">No messages yet.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cx-actions">
+        <button class="btn ghost" id="backToList"><svg><use href="#i-back"/></svg>All customers</button>
+        <button class="btn ghost" id="purchase" title="Simulates a Saturday purchase of LKR 13,400 at FreshLane, so the workflow can confirm the saving"><svg><use href="#i-bag"/></svg>FreshLane purchase</button>
+      </div>
+      <div class="hint">"FreshLane purchase" simulates a Saturday purchase of LKR 13,400, so the workflow can confirm the saving.</div>
+      <div id="cxError" class="error" role="alert"></div>
+    </div>
+
+    <div class="panel">
+      <div class="trail-h"><h3 id="trailTitle">How this was decided</h3></div>
+      <p class="trail-sub" id="trailSub">Every step is recorded. Click a step to see what happened and the evidence.</p>
+      <div class="legend">
+        <span><i style="background:var(--agent)"></i>AI agent</span><span><i style="background:var(--code)"></i>Code check</span>
+        <span><i style="background:var(--human)"></i>Customer</span><span><i style="background:var(--wf)"></i>Workflow</span><span><i style="background:var(--sys)"></i>Bank system</span>
+      </div>
+      <ul class="tl" id="timeline"></ul>
+    </div>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const names = { "C-1042": "Kavin", "C-2077": "Dilani", "C-3301": "Ruwan", "C-4410": "Nadeesha", "C-5120": "Tharindu",
+  "C-5233": "Fathima", "C-5347": "Arjun", "C-5458": "Shanika", "C-5561": "Malik", "C-5672": "Priya", "ALL": "All customers" };
+const avatarColors = ["#0e7c86", "#7c3aed", "#c2410c", "#1d4ed8", "#be185d", "#15803d", "#b45309", "#0369a1", "#4d7c0f", "#9333ea"];
+const OUTCOMES = { DECLINED_BY_BANK: "Declined by the Card Centre", UPGRADED_AND_SAVED: "Accepted · saving confirmed", UPGRADED_NOT_YET_USED: "Accepted · awaiting purchase",
+  NOT_NOW: "Said not now", NO_REPLY: "No reply yet", NO_MATCH: "Nothing sent", REMINDED: "Reminder sent" };
+// Two simple stories for the audience: already eligible → a reminder; habit fits but the card doesn't → a
+// card upgrade. (The agent's GAP and SWITCH verdicts are both "card upgrade" here.)
+const GROUPS = [
+  ["QUALIFIES", ["QUALIFIES"], "Already eligible", "Their card already gets the offer. Sent a notification to use it."],
+  ["UPGRADE", ["GAP", "SWITCH"], "Card upgrade", "Shops there regularly, but their card doesn't get the offer. Sent a card upgrade notification."],
+  ["NO_MATCH", ["NO_MATCH"], "Not a fit", "Nothing sent. No message the customer doesn't need."],
+];
+const ACTION = { QUALIFIES: "Notification sent", GAP: "Card upgrade notification sent", SWITCH: "Card upgrade notification sent", NO_MATCH: "Nothing sent" };
+// The agent's own search wording, minus filters it didn't use ("any network", "any tier").
+const plainSearch = s => String(s).replace(/[,|·]?\s*any (card )?(network|tier)s?\b/gi, "").replace(/\s{2,}/g, " ").replace(/\s+([,|→])/g, " $1").trim();
+const ACTOR = { AGENT: ["AI AGENT", "i-spark"], CODE: ["CODE CHECK", "i-code"], HUMAN: ["CUSTOMER", "i-user"], STAFF: ["CARD CENTRE", "i-user"],
+  WORKFLOW: ["WORKFLOW", "i-flow"], SYSTEM: ["BANK SYSTEM", "i-server"] };
+const isLending = c => /loan/i.test(c.demo || "");
+
+let samplePromo = null;
+let selectedCase = "";
+let view = "launch";
+let caseList = [];
+let campaign = null;
+const openWhy = new Set();
+// Re-render only when content changes, so open panels and typing aren't wiped by polling.
+const rendered = { offers: "", cases: "", timeline: "", campaign: "", notes: "" };
+const seen = { customer: "", notes: new Set(), tasks: new Set(), tier: "", net: "" };
+
+// The UI stays local in both phases. Point it at the workflow service:
+//   opened from the service (http://localhost:9090/) → same origin
+//   opened as a file → http://localhost:9090, or index.html?api=<workflow URL>&token=<bearer token> for the cloud
+const params = new URLSearchParams(location.search);
+const API_BASE = params.get("api") || (location.protocol === "file:" ? "http://localhost:9090" : "");
+const API_TOKEN = params.get("token") || "";
+
+async function api(path, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (API_TOKEN) headers["Authorization"] = "Bearer " + API_TOKEN;
+  const res = await fetch(API_BASE + path, { headers, ...options });
+  const text = await res.text();
+  let body; try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  if (!res.ok) throw new Error(typeof body === "string" ? body : JSON.stringify(body));
+  return body;
+}
+
+// The management API's task shape may differ between module versions: read it defensively.
+function taskArray(x) {
+  if (Array.isArray(x)) return x;
+  if (!x || typeof x !== "object") return [];
+  return x.tasks || x.items || x.humanTasks || x.data || [];
+}
+function taskId(t) { return t.taskId || t.id || t.taskWorkflowId || t.workflowId; }
+function taskPayload(t) {
+  let p = t.taskInput ?? t.payload ?? t.input ?? t.data ?? {};
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = { message: p }; } }
+  return p || {};
+}
+const lkr = n => n == null ? "" : "LKR " + Math.round(n).toLocaleString("en-US");
+const cap = s => s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const icon = (id, size = 16) => `<svg width="${size}" height="${size}"><use href="#${id}"/></svg>`;
+const avatar = id => { const n = Object.keys(names).indexOf(id); return `<span class="avatar" style="background:${avatarColors[(n < 0 ? 0 : n) % avatarColors.length]}">${esc((names[id] || id || "?").slice(0, 2))}</span>`; };
+const timeOf = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+const outcomeOf = id => { const k = caseList.find(x => x.caseId === id); return k ? (k.outcome || "") : ""; };
+
+// ---------- Views ----------
+function show(v) {
+  view = v;
+  for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-selected", String(t.dataset.view === v));
+  for (const id of ["launch", "who", "cx"]) $("v-" + id).hidden = id !== v;
+  if (!APP_MODE) try { localStorage.setItem("demoView", v); } catch { /* storage unavailable */ }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  tick();
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => show(t.dataset.view));
+
+function openCustomer(cust, caseId) {
+  $("customer").value = cust;
+  const own = caseId || (caseList.find(c => c.customerId === cust) || {}).caseId;
+  if (own) selectedCase = own;
+  rendered.offers = rendered.notes = rendered.timeline = "";
+  show("cx");
+}
+
+function toast(title, msg) {
+  $("toastTitle").textContent = title; $("toastMsg").textContent = msg;
+  const t = $("toast"); t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 4200);
+}
+function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+
+// ---------- Phone ----------
+async function refreshPhone() {
+  const id = $("customer").value;
+  const first = seen.customer !== id;
+  if (first) { seen.customer = id; seen.notes = new Set(); seen.tasks = new Set(); seen.tier = ""; seen.net = ""; }
+  $("hello").textContent = `${greeting()}, ${names[id] || id}`;
+  $("purchase").lastChild.textContent = "FreshLane purchase";
+  try {
+    const inbox = await api(`/api/customers/${id}/inbox`);
+    const card = inbox.card || {};
+    const tier = String(card.tier || "").toUpperCase();
+    const cardEl = $("card");
+    cardEl.className = "bankcard " + tier;
+    const net = String(card.network || "").toUpperCase();
+    if (seen.tier && tier && (seen.tier !== tier || (seen.net && seen.net !== net))) {
+      cardEl.classList.remove("upgraded-flash"); void cardEl.offsetWidth; cardEl.classList.add("upgraded-flash");
+      if (seen.net && seen.net !== net) toast(`Your new ${cap(net.toLowerCase())} ${cap(tier.toLowerCase())} is ready`, "Use it in the app today. The card arrives in 3–5 working days.");
+      else toast("Your card is now " + cap(tier.toLowerCase()), "Your new benefits are active from today.");
+    }
+    seen.tier = tier; seen.net = net;
+    $("net").textContent = (card.network || "NOVA").toUpperCase();
+    $("holder").textContent = card.nameOnCard || names[id] || "";
+    $("tier").textContent = tier || "—";
+    $("pan").textContent = card.maskedPan ? String(card.maskedPan).replace(/\*/g, "•") : "•••• •••• •••• ••••";
+
+    const mine = taskArray(inbox.tasks).filter(t => taskPayload(t).customerId === id && taskPayload(t).kind !== "LOAN_TAKEOVER");
+    for (const t of mine) {
+      const tid = taskId(t);
+      if (!seen.tasks.has(tid)) { seen.tasks.add(tid); if (!first) toast(t.title || "A new offer for you", cap(taskPayload(t).message)); }
+    }
+    const offersKey = id + "|" + mine.map(taskId).join(",");
+    if (offersKey !== rendered.offers) {
+      rendered.offers = offersKey;
+      $("offers").innerHTML = mine.length ? `<div class="section-t">For you</div>` + mine.map(t => {
+        const p = taskPayload(t);
+        const tid = esc(taskId(t));
+        return `<div class="offer">
+          <div class="ribbon"><span class="tag">${p.offerKind === "SWITCH" ? "Pre-approved" : "Exclusive offer"}</span><h3>${esc(t.title || "An offer for you")}</h3></div>
+          <div class="body">${esc(cap(p.message))}
+            ${p.monthlySaving ? `<div class="save"><b>${lkr(p.monthlySaving)}</b><span>a month you could save</span></div>` : ""}
+            <div class="actions">
+              <button class="btn primary" data-task="${tid}" data-accept="true">${icon("i-card")}${p.offerKind === "SWITCH" ? esc("Get my " + (p.requiredCard || "new card").replace(/ Credit$/, "")) : "Upgrade free"}</button>
+              <button class="btn ghost" data-task="${tid}" data-accept="false">Not now</button>
+            </div></div></div>`;
+      }).join("") : "";
+    }
+
+    const notes = (inbox.notifications || []).slice().reverse();
+    for (const n of notes) {
+      if (!seen.notes.has(n.id)) { seen.notes.add(n.id); if (!first) toast(n.title, n.message); }
+    }
+    const notesKey = id + "|" + notes.map(n => n.id).join(",");
+    if (notesKey !== rendered.notes) {
+      rendered.notes = notesKey;
+      $("notes").innerHTML = notes.length
+        ? notes.map(n => `<div class="note"><span class="ni">${icon("i-bell")}</span><div><b>${esc(n.title)}</b><p>${esc(n.message)}</p><time>${timeOf(n.createdAt)}</time></div></div>`).join("")
+        : `<div class="phone-empty">No messages yet.</div>`;
+    }
+  } catch (e) {
+    $("notes").innerHTML = `<div class="error">${esc(e.message)}</div>`; rendered.notes = "";
+  }
+}
+
+// ---------- Cases + decision trail ----------
+async function refreshCases() {
+  caseList = (await api("/api/cases").catch(() => [])).filter(c => !isLending(c));
+  if (view !== "cx") return;
+  const cust = $("customer").value;
+  const own = caseList.filter(c => c.customerId === cust);
+  if (!own.some(c => c.caseId === selectedCase)) selectedCase = own.length ? own[0].caseId : "";
+  $("trailTitle").textContent = `How ${names[cust] || "this customer"}'s case was decided`;
+  if (!selectedCase) {
+    $("trailSub").textContent = campaign ? "This customer was screened, and nothing was sent: no case was opened." : "Publish the promotion in step 1 to start.";
+    $("timeline").innerHTML = ""; rendered.timeline = ""; return;
+  }
+  const info = caseList.find(c => c.caseId === selectedCase);
+  $("trailSub").textContent = `${OUTCOMES[info && info.outcome] || cap(String(info ? info.status : "").toLowerCase())} · every step is recorded. Click a step for details and evidence.`;
+  const caseId = selectedCase;
+  const events = await api(`/api/cases/${encodeURIComponent(caseId)}/timeline`).catch(() => null);
+  if (!events || caseId !== selectedCase) return;
+  const tlHtml = events.map((e, i) => {
+    const [label, ico] = ACTOR[e.actor] || [e.actor, "i-flow"];
+    return `<li class="${esc(e.actor)}"><span class="ai">${icon(ico, 17)}</span>
+      <details data-i="${i}"><summary><span class="step">${esc(e.step)}</span><span class="who">${esc(label)}</span></summary>
+        <div class="sum">${esc(e.summary)}</div>
+        <div><time>${timeOf(e.at)}</time></div>
+        ${e.detail != null ? `<details class="ev"><summary>Evidence</summary><pre>${esc(JSON.stringify(e.detail, null, 2))}</pre></details>` : ""}
+      </details></li>`;
+  }).join("");
+  const key = caseId + "|" + tlHtml;
+  if (key === rendered.timeline) return;   // nothing new: leave open steps alone
+  const sameCase = rendered.timeline.startsWith(caseId + "|");
+  rendered.timeline = key;
+  const tl = $("timeline");
+  // Timeline events are append-only, so keep open steps open across a re-render.
+  const open = sameCase ? [...tl.querySelectorAll(":scope > li > details[open]")].map(d => [d.dataset.i, !!d.querySelector(".ev[open]")]) : [];
+  tl.innerHTML = tlHtml;
+  for (const [i, ev] of open) {
+    const d = tl.querySelector(`details[data-i="${i}"]`);
+    if (d) { d.open = true; const e = d.querySelector(".ev"); if (e && ev) e.open = true; }
+  }
+}
+
+// ---------- Campaign ----------
+async function refreshCampaign() {
+  const list = await api("/api/campaigns").catch(() => null);
+  if (!list) return;
+  campaign = list[0] || null;
+  const c = campaign;
+  const rows = c ? c.rows : [];
+  const count = st => rows.filter(r => r.status === st).length;
+  $("kScreened").textContent = rows.length;
+  $("kScreenedL").textContent = c && c.population ? `shortlisted by the agent, of ${c.population} customers` : "customers shortlisted by the agent";
+  $("kGap").textContent = count("GAP") + count("SWITCH");
+  $("kQual").textContent = count("QUALIFIES");
+  $("kAccepted").textContent = rows.filter(r => /^UPGRADED/.test(outcomeOf(r.caseId))).length;
+  $("t-launch").classList.toggle("done", !!c);
+  $("t-who").classList.toggle("done", !!(c && c.status !== "RUNNING" && rows.length));
+  $("t-cx").classList.toggle("done", rows.some(r => /^UPGRADED/.test(outcomeOf(r.caseId))));
+  if (view !== "who") return;
+
+  const banner = !c ? "" : `<div class="offer-banner"><span class="oi">${icon("i-mega", 18)}</span>
+    <span>${esc(c.offer || "Reading the offer…")}${(c.searches || []).length
+      ? `<br><small class="search-line">${icon("i-spark", 12)} How the agent searched the bank's data: ${esc(c.searches.map(plainSearch).join(" · "))}${c.population ? ` (of ${c.population} customers)` : ""}</small>` : ""}</span>
+    <span class="st">${c.status === "RUNNING" ? `<span class="running"><span class="spinner"></span>Agent at work</span>` : c.status === "FAILED" ? `<span class="done-pill" style="background:#fdecec;color:#b42318">Stopped</span>` : `<span class="done-pill">Screening complete</span>`}</span></div>`;
+  if ($("offerBanner").innerHTML !== banner) $("offerBanner").innerHTML = banner;
+
+  let html;
+  if (!c) {
+    html = `<div class="empty-state">${icon("i-spark", 44)}<b>No promotion published yet</b>Go to step 1 and publish the promotion.<br><br><button class="btn primary" data-goto="launch">${icon("i-arrow")}Launch the offer</button></div>`;
+  } else if (c.status === "FAILED") {
+    html = `<div class="empty-state">${icon("i-spark", 44)}<b>The campaign stopped</b>${esc(c.failure || "The agent's answer could not be used.")}<br>Nothing was sent to any customer.<br><br><button class="btn primary" data-goto="launch">${icon("i-arrow")}Launch the offer again</button></div>`;
+  } else if (!rows.length) {
+    html = `<div class="empty-state compact"><span class="spinner" style="width:26px;height:26px"></span><b>${(c.searches || []).length ? "The agent is deciding for each shortlisted customer…" : "The agent is reading the offer and searching the bank's data…"}</b>Verdicts appear as code confirms each one.</div>`;
+  } else {
+    html = GROUPS.map(([st, statuses, title, desc]) => {
+      const g = rows.filter(r => statuses.includes(r.status));
+      if (!g.length) return "";
+      const body = `<div class="rows">${g.map(r => {
+        const out = outcomeOf(r.caseId);
+        const why = openWhy.has(r.customerId);
+        return `<div class="crow">${avatar(r.customerId)}
+          <div class="who"><b>${esc(names[r.customerId] || r.customerId)}</b><span>${esc(r.card)}</span></div>
+          <div class="state"><b>${esc(ACTION[r.status] || r.action)}</b>${out && OUTCOMES[out] && out !== "NO_MATCH" ? `<span>${esc(OUTCOMES[out])}</span>` : ""}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn link" data-why="${esc(r.customerId)}">${why ? "Hide" : "Why?"}</button>
+            ${r.caseId ? `<button class="btn ghost" style="padding:7px 12px;font-size:13px" data-open="${esc(r.customerId)}" data-case="${esc(r.caseId)}">Open app ${icon("i-arrow", 14)}</button>` : ""}
+          </div>
+          ${why ? `<div class="why">${esc(r.reasoning)}</div>` : ""}
+        </div>`; }).join("")}</div>`;
+      const head = `<h3>${esc(title)}</h3><span class="count">${g.length}</span><span class="desc">${esc(desc)}</span>`;
+      return st === "NO_MATCH"
+        ? `<details class="group g-${st}" ${openWhy.has("__nomatch") ? "open" : ""} data-group="nomatch"><summary>${head}<span class="chev">${openWhy.has("__nomatch") ? "Hide" : "Show"}</span></summary>${body}</details>`
+        : `<div class="group g-${st}"><div class="group-h">${head}</div>${body}</div>`;
+    }).join("");
+  }
+  if (html !== rendered.campaign) { rendered.campaign = html; $("campaign").innerHTML = html; }
+}
+
+async function tick() { await refreshCampaign(); await refreshCases(); await addOfferCustomers(); if (view === "cx") await refreshPhone(); }
+
+// One list: Kavin, then everyone the agent has sent an offer to (by name). Rebuilt as cases open or the demo resets.
+const fullNames = { "C-1042": "Kavin Sivakumar" };
+let pickerIds = "C-1042";
+async function addOfferCustomers(want) {
+  const ids = [...new Set(["C-1042", ...(caseList || []).map(c => c.customerId), want, $("customer").value]
+    .filter(id => /^C-\d+$/.test(id || "")))];
+  const unknown = ids.filter(id => !fullNames[id]);
+  if (unknown.length) {
+    const found = await api(`/api/customers/names?keys=${encodeURIComponent(unknown.join(","))}`).catch(() => null);
+    if (!found) return;
+    for (const id of unknown) if (found[id]) { fullNames[id] = found[id].name; names[id] = names[id] || found[id].name.split(" ")[0]; }
+  }
+  const sorted = ids.filter(id => fullNames[id]).sort((a, b) => a === "C-1042" ? -1 : b === "C-1042" ? 1 : fullNames[a].localeCompare(fullNames[b]));
+  if (sorted.join(",") === pickerIds) return;
+  const keep = $("customer").value;
+  $("customer").innerHTML = sorted.map(id => `<option value="${esc(id)}">${esc(fullNames[id])}</option>`).join("");
+  $("customer").value = sorted.includes(keep) ? keep : "C-1042";
+  pickerIds = sorted.join(",");
+}
+
+async function loadSamplePromo() {
+  try { samplePromo = await api("/api/control/sample-promo"); $("promoText").value = samplePromo.text; } catch { /* bank not up yet */ }
+}
+
+async function withBusy(btn, errEl, fn) {
+  errEl.textContent = ""; btn.disabled = true;
+  try { await fn(); } catch (e) { errEl.textContent = e.message; } finally { btn.disabled = false; tick(); }
+}
+$("publish").onclick = () => withBusy($("publish"), $("ctlError"), async () => {
+  if (!samplePromo) await loadSamplePromo();
+  const promo = { ...(samplePromo || { month: "November 2026", merchant: "", keywords: [] }), text: $("promoText").value };
+  await api("/api/control/publish-promo", { method: "POST", body: JSON.stringify(promo) });
+  openWhy.clear(); rendered.campaign = "";
+  show("who");
+});
+$("purchase").onclick = () => withBusy($("purchase"), $("cxError"), () => api("/api/control/purchase", { method: "POST", body: JSON.stringify({
+  customerId: $("customer").value, merchantRaw: "POS 4421 FRESHLANE MKT NUGEGODA 03",
+  amount: 13400, weekday: "Saturday", postedAt: new Date().toISOString() }) }));
+$("reset").onclick = () => withBusy($("reset"), $("ctlError"), async () => {
+  await api("/api/control/reset", { method: "POST", body: "{}" });
+  selectedCase = ""; for (const k in rendered) rendered[k] = ""; seen.customer = ""; openWhy.clear();
+});
+$("backToList").onclick = () => show("who");
+$("customer").onchange = () => openCustomer($("customer").value);
+
+document.addEventListener("click", async e => {
+  const go = e.target.closest("[data-goto]");
+  if (go) { show(go.dataset.goto); return; }
+  const why = e.target.closest("[data-why]");
+  if (why) { const k = why.dataset.why; openWhy.has(k) ? openWhy.delete(k) : openWhy.add(k); rendered.campaign = ""; refreshCampaign(); return; }
+  const op = e.target.closest("[data-open]");
+  if (op) { openCustomer(op.dataset.open, op.dataset.case); return; }
+  const b = e.target.closest("button[data-task]");
+  if (!b) return;
+  b.disabled = true;
+  try {
+    await api(`/api/tasks/${encodeURIComponent(b.dataset.task)}/complete`, { method: "POST", body: JSON.stringify({
+      role: "CUSTOMER", userId: $("customer").value, result: { accept: b.dataset.accept === "true" } }) });
+  } catch (err) { $("cxError").textContent = err.message; rendered.offers = ""; }
+  tick();
+});
+// Remember whether the "Not a fit" group is open across re-renders.
+document.addEventListener("toggle", e => {
+  if (e.target.dataset && (e.target.dataset.group === "nomatch" || e.target.dataset.group === "steps")) {
+    const key = e.target.dataset.group === "steps" ? "__steps" : "__nomatch";
+    e.target.open ? openWhy.add(key) : openWhy.delete(key);
+    const chev = e.target.querySelector(".chev"); if (chev) chev.textContent = e.target.open ? "Hide" : "Show";
+  }
+}, true);
+
+const setClock = () => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, ""); };
+setClock(); setInterval(setClock, 10000);
+loadSamplePromo();
+// The customer's mobile app on its own: http://localhost:9090/app (or index.html?app=customer).
+const APP_MODE = /\/app\/?$/.test(location.pathname) || params.get("app") === "customer";
+if (APP_MODE) {
+  document.body.classList.add("app-mode");
+  document.title = "Horizon Bank · mobile app";
+  document.querySelector(".top h1").textContent = "Horizon Bank · customer mobile app";
+  document.querySelector(".apps").hidden = true;
+  if (params.get("embed") === "1") { document.documentElement.classList.add("embed"); document.body.classList.add("embed"); }
+}
+let start = "launch";
+try { start = localStorage.getItem("demoView") || "launch"; } catch { /* storage unavailable */ }
+if (params.get("view")) start = params.get("view");
+if (params.get("customer")) addOfferCustomers(params.get("customer")).then(() => { $("customer").value = params.get("customer"); openCustomer($("customer").value); });
+show(APP_MODE ? "cx" : ["launch", "who", "cx"].includes(start) ? start : "launch");
+setInterval(tick, 2500);
+// The customer app: scale the whole phone (same proportions) so it fits the window's height.
+function fitPhone() {
+  const ph = document.querySelector(".phone");
+  if (!ph || !document.body.classList.contains("app-mode")) return;
+  ph.style.zoom = "";
+  const top = ph.getBoundingClientRect().top + window.scrollY;
+  ph.style.zoom = Math.max(0.55, Math.min(1, (window.innerHeight - top - 14) / ph.offsetHeight));
+}
+window.addEventListener("resize", fitPhone);
+window.addEventListener("load", fitPhone);
+setTimeout(fitPhone, 300);
+</script>
+</body>
+</html>

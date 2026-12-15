@@ -1,0 +1,31 @@
+# Choreo Agent Manager (its own cluster on this machine): opens the Context Engine and the department MCP servers to
+# it (the agent deployed there calls them through Agent Manager's gateway), points the workflow at that agent, and
+# lets the ICP console's local backend reach the engine's API and the workflows' management API.
+#   docker compose -f docker-compose.yml -f agent-manager/docker-compose.agent-manager.yml up -d
+services:
+  engine:
+    ports: ["8001:18001", "127.0.0.1:8000:18000"]
+  mcp:
+    ports: ["8098:8098"]
+  workflows:
+    ports: ["127.0.0.1:8234:8234"]
+    # The agent's address, its key when hosted, and the tracing key (written by ./agent-manager/setup.sh).
+    env_file: [{ path: agent-manager/state/workflows.env, required: false }]
+    # Agent Manager routes by hostname; the k3d load balancer publishes it on the Docker host.
+    extra_hosts:
+      - "default-default.am-gateway.localhost:host-gateway"
+      - "default-default.gateway.localhost:host-gateway"
+      - "thunder.amp.localhost:host-gateway"
+      - "traces.amp.localhost:host-gateway"
+  # The MCP servers' public address for Agent Manager's MCP proxies (it refuses private upstreams): your ngrok
+  # account and domain (NGROK_AUTHTOKEN, NGROK_DOMAIN in .env). setup.sh writes its routing and starts it; the
+  # department servers answer only requests carrying the tunnel key that setup.sh sets on the proxies.
+  mcp-tunnel:
+    image: ngrok/ngrok:3.39.12-alpine
+    profiles: [tunnel]
+    command: ["start", "--all", "--config", "/etc/ngrok/ngrok.yml"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    volumes: [./agent-manager/state/ngrok.yml:/etc/ngrok/ngrok.yml:ro]
+    depends_on: [mcp, engine]
+    restart: unless-stopped

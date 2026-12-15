@@ -1,0 +1,23 @@
+# The Context Engine, fetched by run.sh
+/context-engine/
+
+# Build output
+target/
+generated/
+__pycache__/
+*.pyc
+
+# Local configuration and secrets: copy the *.example files and fill them in
+.env
+Config.toml
+local/
+agent-manager/state/*
+!agent-manager/state/.keep
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+icp/state/*
+!icp/state/.keep
+icp/console/

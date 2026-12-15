@@ -1,0 +1,15 @@
+[package]
+org = "choreolabs"
+name = "insight_workflows"
+version = "0.1.0"
+distribution = "2201.14.1"
+
+[build-options]
+observabilityIncluded = false
+remoteManagement = true
+
+# Pin these to the versions installed with your Choreo Integrator once the build resolves them, e.g.
+# [[dependency]]
+# org = "ballerina"
+# name = "workflow"
+# version = "1.0.3"

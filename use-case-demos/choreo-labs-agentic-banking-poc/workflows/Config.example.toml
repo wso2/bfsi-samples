@@ -1,0 +1,28 @@
+# The workflow service's settings. With Docker (./run.sh) they come from deploy/config/workflows.toml and the
+# environment. To run this package on its own (bal run), copy this to Config.toml and point it at the services.
+servicePort = 9090
+managementUrl = "http://localhost:8234"
+
+[choreolabs.insight_workflows.bank]
+bankUrl = "http://localhost:8081"
+
+[choreolabs.insight_workflows.agents]
+cardOfferAgentUrl = "http://localhost:9091/promotion-insight"
+cardOfferAgentPath = ""
+cardOfferAgentApiKey = ""
+
+[choreolabs.insight_workflows.context_engine]
+contextEngineUrl = "http://127.0.0.1:8001"
+contextEngineToken = ""              # the agent's engine token (AGENT_TOKEN)
+curationUrl = "http://localhost:8095"
+
+[ballerina.workflow]
+mode = "SELF_HOSTED"                 # or "IN_MEMORY" to run without Temporal (waits don't survive restarts)
+url = "localhost:7233"
+namespace = "default"
+taskQueue = "BANK_INSIGHT_QUEUE"
+
+[ballerina.workflow.management.rest]
+enableManagementApi = true
+port = 8234
+enableBasicAuth = false

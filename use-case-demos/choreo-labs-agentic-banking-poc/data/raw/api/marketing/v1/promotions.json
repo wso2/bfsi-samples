@@ -1,0 +1,197 @@
+{
+  "promotions": [
+    {
+      "promo_id": "NOV26-FRESHLANE-SAT",
+      "merchant_brand": "FreshLane",
+      "merchant_ids": [
+        "M-FRESHLANE"
+      ],
+      "mcc": "5411",
+      "days_of_week": [
+        "SAT"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "channel": "IN_STORE",
+      "funded_by": "PARTNER",
+      "terms_text": "FreshLane Market \u2013 Enjoy 20% off your total bill every Saturday when you pay with your Nova Platinum or Nova Infinite credit card. Minimum bill value LKR 10,000. Maximum discount LKR 3,000 per bill. Valid from 1st to 30th November 2026.",
+      "tiers": [
+        {
+          "network": "NOVA",
+          "tier": "PLATINUM",
+          "card_type": "CREDIT",
+          "discount_pct": 20,
+          "min_bill_lkr": 10000.0,
+          "max_discount_per_bill_lkr": 3000.0
+        },
+        {
+          "network": "NOVA",
+          "tier": "INFINITE",
+          "card_type": "CREDIT",
+          "discount_pct": 20,
+          "min_bill_lkr": 10000.0,
+          "max_discount_per_bill_lkr": 3000.0
+        }
+      ]
+    },
+    {
+      "promo_id": "NOV26-PALMGROVE-WKDY",
+      "merchant_brand": "Palmgrove Hotels & Resorts",
+      "merchant_ids": [
+        "M-PALMGROVE-GRAND"
+      ],
+      "mcc": "7011",
+      "days_of_week": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "channel": "IN_STORE",
+      "funded_by": "PARTNER",
+      "terms_text": "Palmgrove Hotels & Resorts \u2013 15% off room rates for stays from Monday to Thursday with any of our credit cards. Not valid on public holidays or with other offers.",
+      "tiers": [
+        {
+          "network": "NOVA",
+          "tier": "CLASSIC",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        },
+        {
+          "network": "NOVA",
+          "tier": "GOLD",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        },
+        {
+          "network": "NOVA",
+          "tier": "PLATINUM",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        },
+        {
+          "network": "NOVA",
+          "tier": "INFINITE",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        },
+        {
+          "network": "ORBIT",
+          "tier": "GOLD",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        },
+        {
+          "network": "ORBIT",
+          "tier": "PLATINUM",
+          "card_type": "CREDIT",
+          "discount_pct": 15,
+          "min_bill_lkr": null,
+          "max_discount_per_bill_lkr": null
+        }
+      ]
+    },
+    {
+      "promo_id": "NOV26-TUKGO-FOOD",
+      "merchant_brand": "TukGo Food",
+      "merchant_ids": [
+        "M-TUKGO-FOOD"
+      ],
+      "mcc": "5812",
+      "days_of_week": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "channel": "ONLINE",
+      "funded_by": "PARTNER",
+      "terms_text": "TukGo Food \u2013 LKR 500 off on orders above LKR 3,000 with all Nova cards (credit and debit). Once per card per week.",
+      "tiers": [
+        {
+          "network": "NOVA",
+          "tier": "CLASSIC",
+          "card_type": "CREDIT",
+          "discount_pct": null,
+          "min_bill_lkr": 3000.0,
+          "max_discount_per_bill_lkr": 500.0
+        },
+        {
+          "network": "NOVA",
+          "tier": "GOLD",
+          "card_type": "CREDIT",
+          "discount_pct": null,
+          "min_bill_lkr": 3000.0,
+          "max_discount_per_bill_lkr": 500.0
+        },
+        {
+          "network": "NOVA",
+          "tier": "PLATINUM",
+          "card_type": "CREDIT",
+          "discount_pct": null,
+          "min_bill_lkr": 3000.0,
+          "max_discount_per_bill_lkr": 500.0
+        },
+        {
+          "network": "NOVA",
+          "tier": "INFINITE",
+          "card_type": "CREDIT",
+          "discount_pct": null,
+          "min_bill_lkr": 3000.0,
+          "max_discount_per_bill_lkr": 500.0
+        }
+      ]
+    },
+    {
+      "promo_id": "NOV26-HOMEMART-WED",
+      "merchant_brand": "Homemart",
+      "merchant_ids": [
+        "M-HOMEMART"
+      ],
+      "mcc": "5411",
+      "days_of_week": [
+        "WED"
+      ],
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "channel": "IN_STORE",
+      "funded_by": "BANK",
+      "terms_text": "Homemart \u2013 10% off every Wednesday with Orbit credit cards. Minimum bill LKR 7,500. Maximum discount LKR 1,500.",
+      "tiers": [
+        {
+          "network": "ORBIT",
+          "tier": "GOLD",
+          "card_type": "CREDIT",
+          "discount_pct": 10,
+          "min_bill_lkr": 7500.0,
+          "max_discount_per_bill_lkr": 1500.0
+        },
+        {
+          "network": "ORBIT",
+          "tier": "PLATINUM",
+          "card_type": "CREDIT",
+          "discount_pct": 10,
+          "min_bill_lkr": 7500.0,
+          "max_discount_per_bill_lkr": 1500.0
+        }
+      ]
+    }
+  ]
+}

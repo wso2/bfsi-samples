@@ -1,0 +1,74 @@
+# Marketing curated layer (marketing_curated) → the Choreo Context Engine's graph.
+# Each table's rows arrive as records of that table's collection, and the engine runs a row only through the
+# triples maps of its table. Every department uses the same addresses, so one customer, card, product,
+# merchant or promotion is one node across Cards, Marketing and Core banking:
+#   https://bank.example/customer/{customer_ref}   https://bank.example/card/{card_ref}
+#   https://bank.example/product/{product_code}    https://bank.example/merchant/{merchant_id}
+#   https://bank.example/promotion/{promo_id}      https://bank.example/account/{account_ref}
+#   https://bank.example/card-class/{network}-{tier}-{card_type}  (joins promotion tiers to card products)
+@prefix rr:   <http://www.w3.org/ns/r2rml#> .
+@prefix rml:  <http://semweb.mmlab.be/ns/rml#> .
+@prefix ql:   <http://semweb.mmlab.be/ns/ql#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix bank: <https://bank.example/ontology/> .
+
+<#Promotion> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.promotions[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/promotion/{promo_id}" ; rr:class bank:Promotion ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "promo_id" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:atMerchant ; rr:objectMap [ rr:template "https://bank.example/merchant/{merchant_id}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:merchantBrand ; rr:objectMap [ rml:reference "merchant_brand" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:merchantIds ; rr:objectMap [ rml:reference "merchant_ids" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:mcc ; rr:objectMap [ rml:reference "mcc" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:daysOfWeek ; rr:objectMap [ rml:reference "days_of_week" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:validFrom ; rr:objectMap [ rml:reference "valid_from" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:validTo ; rr:objectMap [ rml:reference "valid_to" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:channel ; rr:objectMap [ rml:reference "channel" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:fundedBy ; rr:objectMap [ rml:reference "funded_by" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:termsText ; rr:objectMap [ rml:reference "terms_text" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#PromotionTier> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.promotion_tiers[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/promotion-tier/{tier_id}" ; rr:class bank:PromotionTier ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rr:template "{promo_id}: {network} {tier} {card_type}" ; rr:termType rr:Literal ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:tierOf ; rr:objectMap [ rr:template "https://bank.example/promotion/{promo_id}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:acceptsCardClass ; rr:objectMap [ rr:template "https://bank.example/card-class/{network}-{tier}-{card_type}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:network ; rr:objectMap [ rml:reference "network" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:tier ; rr:objectMap [ rml:reference "tier" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:cardType ; rr:objectMap [ rml:reference "card_type" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:discountPct ; rr:objectMap [ rml:reference "discount_pct" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:minBillLkr ; rr:objectMap [ rml:reference "min_bill_lkr" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:maxDiscountPerBillLkr ; rr:objectMap [ rml:reference "max_discount_per_bill_lkr" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+# The card class a tier accepts: the same address the Cards mapping gives each product's class.
+<#CardClassOfTier> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.promotion_tiers[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/card-class/{network}-{tier}-{card_type}" ; rr:class bank:CardClass ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rr:template "{network} {tier} {card_type}" ; rr:termType rr:Literal ] ] .
+
+<#Offer> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.offer_history[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/offer/{offer_id}" ; rr:class bank:Offer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "offer_id" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:offeredTo ; rr:objectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:forPromotion ; rr:objectMap [ rr:template "https://bank.example/promotion/{promo_id}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:ofProduct ; rr:objectMap [ rr:template "https://bank.example/product/{product_code}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:runId ; rr:objectMap [ rml:reference "run_id" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:offerType ; rr:objectMap [ rml:reference "offer_type" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:channel ; rr:objectMap [ rml:reference "channel" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:sentAt ; rr:objectMap [ rml:reference "sent_at" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:outcome ; rr:objectMap [ rml:reference "outcome" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:controlGroup ; rr:objectMap [ rml:reference "control_group" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#OfferCustomer> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.offer_history[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:class bank:Customer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "customer_ref" ] ] .
+
+<#PromotionMerchant> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.promotions[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/merchant/{merchant_id}" ; rr:class bank:Merchant ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "merchant_brand" ] ] .

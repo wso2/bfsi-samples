@@ -1,0 +1,112 @@
+{
+  "products": [
+    {
+      "productCode": "NOVA-CLASSIC-CR",
+      "cmsProductCode": "VCL1",
+      "name": "Nova Classic Credit",
+      "network": "NOVA",
+      "tier": "CLASSIC",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 2500.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 50000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2019-01-01",
+      "activeTo": null
+    },
+    {
+      "productCode": "NOVA-GOLD-CR",
+      "cmsProductCode": "VGD1",
+      "name": "Nova Gold Credit",
+      "network": "NOVA",
+      "tier": "GOLD",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 5000.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 150000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2019-01-01",
+      "activeTo": null
+    },
+    {
+      "productCode": "NOVA-PLAT-CR",
+      "cmsProductCode": "VPT1",
+      "name": "Nova Platinum Credit",
+      "network": "NOVA",
+      "tier": "PLATINUM",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 12000.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 250000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2020-06-01",
+      "activeTo": null
+    },
+    {
+      "productCode": "NOVA-INF-CR",
+      "cmsProductCode": "VIN1",
+      "name": "Nova Infinite Credit",
+      "network": "NOVA",
+      "tier": "INFINITE",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 35000.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 400000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2024-01-01",
+      "activeTo": null
+    },
+    {
+      "productCode": "ORB-GOLD-CR",
+      "cmsProductCode": "MGD1",
+      "name": "Orbit Gold Credit",
+      "network": "ORBIT",
+      "tier": "GOLD",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 5000.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 150000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2019-01-01",
+      "activeTo": null
+    },
+    {
+      "productCode": "ORB-PLAT-CR",
+      "cmsProductCode": "MPT1",
+      "name": "Orbit Platinum Credit",
+      "network": "ORBIT",
+      "tier": "PLATINUM",
+      "cardType": "CREDIT",
+      "annualFee": {
+        "amount": 12000.0,
+        "currency": "LKR"
+      },
+      "minMonthlyIncome": {
+        "amount": 250000.0,
+        "currency": "LKR"
+      },
+      "activeFrom": "2020-06-01",
+      "activeTo": null
+    }
+  ]
+}

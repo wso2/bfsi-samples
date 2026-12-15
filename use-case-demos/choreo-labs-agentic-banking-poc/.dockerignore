@@ -1,0 +1,6 @@
+**/target
+**/__pycache__
+**/local
+**/Config.toml
+**/.git
+.env

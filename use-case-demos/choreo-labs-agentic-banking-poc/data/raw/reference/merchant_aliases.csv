@@ -1,0 +1,18 @@
+pattern,merchant_id,brand,category,approved_by,version
+FRESHLANE EXPRESS%,M-FRESHLANE-EXPRESS,FreshLane Express,CONVENIENCE,cards-marketing,3
+FRESHLANE MARKET%,M-FRESHLANE,FreshLane,SUPERMARKET,cards-marketing,3
+FRESH LANE MKT%,M-FRESHLANE,FreshLane,SUPERMARKET,cards-marketing,3
+FLM*FRESHLANE%,M-FRESHLANE,FreshLane,SUPERMARKET,cards-marketing,3
+POS % FRESHLANE MKT%,M-FRESHLANE,FreshLane,SUPERMARKET,cards-marketing,3
+HOMEMART%,M-HOMEMART,Homemart,SUPERMARKET,cards-marketing,3
+HOMEMART STORES%,M-HOMEMART,Homemart,SUPERMARKET,cards-marketing,3
+GREENBASKET%,M-GREENBASKET,GreenBasket,SUPERMARKET,cards-marketing,3
+TUKGO FOOD%,M-TUKGO-FOOD,TukGo Food,FOOD_DELIVERY,cards-marketing,3
+SWIFTRIDE *TRIP%,M-SWIFTRIDE,SwiftRide,RIDE_HAILING,cards-marketing,3
+PALMGROVE GRAND%,M-PALMGROVE-GRAND,Palmgrove Grand Colombo,HOTEL_DINING,cards-marketing,3
+THREADLINE%,M-THREADLINE,Threadline,FASHION,cards-marketing,3
+SIGNAL TELECOM%,M-SIGNAL,Signal Telecom,TELECOM,cards-marketing,3
+MERIDIAN%,M-MERIDIAN,Meridian Fuel,FUEL,cards-marketing,3
+ISLAND TILES%,M-LANKA-TILES,Island Tiles,HOME_IMPROVEMENT,cards-marketing,3
+SUMANADASA HARDWARE%,M-SUMANADASA-HW,Sumanadasa Hardware,HARDWARE,cards-marketing,3
+KURU BUILDING MATERIALS%,M-KURU-BUILDING,Kuru Building Materials,HARDWARE,cards-marketing,3
