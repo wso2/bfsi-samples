@@ -1,0 +1,488 @@
+{
+  "spec": "Bank MCP Specification v2.0",
+  "server": "lending-mcp",
+  "protocolVersion": "2026-07-28",
+  "endpoint": "https://<gateway>/lending-mcp/mcp",
+  "owner": "Credit and Lending",
+  "instructions": "One customer's loans and internal risk summary (schema lending), masked. Every tool needs customerRef. Use lending_calc_loan_scenario for every loan figure; never compute instalments yourself. A restricted risk flag means do not start a lending workflow. Its start tools begin one of this department's predefined, generic workflows for one customer. Start one only when your analysis supports it and pass the auditIds that support it. Starting a workflow never completes the action: the workflow runs its own code checks, staff approvals and customer consent, and may decline.",
+  "tools": [
+    {
+      "name": "lending_get_loans",
+      "title": "Get a customer's loans",
+      "description": "List one customer's loans at this bank: product, outstanding balance, rate, instalment, months left and days in arrears.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "scope": "lending.customer.read"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerRef": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9]{4,8}$",
+            "description": "Customer pseudonym. With a customer-bound token, only that customer."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "customerRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "loans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "loanRef": {
+                  "type": "string"
+                },
+                "product": {
+                  "enum": [
+                    "PERSONAL",
+                    "HOUSING",
+                    "VEHICLE",
+                    "LEASING",
+                    "GOLD"
+                  ]
+                },
+                "outstandingLkr": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+                },
+                "ratePct": {
+                  "type": "number"
+                },
+                "instalmentLkr": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+                },
+                "monthsLeft": {
+                  "type": "integer"
+                },
+                "daysInArrears": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "auditId": {
+                "type": "string"
+              },
+              "dataAsOf": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "auditId",
+              "dataAsOf"
+            ]
+          }
+        },
+        "required": [
+          "loans",
+          "meta"
+        ]
+      }
+    },
+    {
+      "name": "lending_get_risk_summary",
+      "title": "Get a customer's risk summary",
+      "description": "Get one customer's internal risk summary: grade, maximum days past due in 12 months, and whether lending is restricted. The CRIB report itself is never returned; the workflow checks CRIB.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "scope": "lending.customer.read"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerRef": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9]{4,8}$",
+            "description": "Customer pseudonym. With a customer-bound token, only that customer."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "customerRef"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "risk": {
+            "type": "object",
+            "properties": {
+              "internalGrade": {
+                "type": "string"
+              },
+              "maxDpd12m": {
+                "type": "integer"
+              },
+              "restricted": {
+                "type": "boolean"
+              },
+              "asOf": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "auditId": {
+                "type": "string"
+              },
+              "dataAsOf": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "auditId",
+              "dataAsOf"
+            ]
+          }
+        },
+        "required": [
+          "risk",
+          "meta"
+        ]
+      }
+    },
+    {
+      "name": "lending_calc_loan_scenario",
+      "title": "Calculate a loan scenario",
+      "description": "Calculate, in code, a takeover, top-up or refinance: new instalment, total interest and monthly change against the current loan, at the bank's current rate card. Use it for every loan figure you report.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "scope": "lending.customer.read"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerRef": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9]{4,8}$",
+            "description": "Customer pseudonym. With a customer-bound token, only that customer."
+          },
+          "scenario": {
+            "enum": [
+              "LOAN_TAKEOVER",
+              "TOP_UP",
+              "REFINANCE"
+            ]
+          },
+          "principalLkr": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "termMonths": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 360
+          },
+          "currentInstalmentLkr": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "product": {
+            "enum": [
+              "PERSONAL",
+              "HOUSING",
+              "VEHICLE"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "customerRef",
+          "scenario",
+          "principalLkr",
+          "termMonths",
+          "product"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "object",
+            "properties": {
+              "ratePct": {
+                "type": "number"
+              },
+              "newInstalmentLkr": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+              },
+              "monthlyChangeLkr": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+              },
+              "totalInterestLkr": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+              },
+              "basis": {
+                "type": "string"
+              }
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "auditId": {
+                "type": "string"
+              },
+              "dataAsOf": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "auditId",
+              "dataAsOf"
+            ]
+          }
+        },
+        "required": [
+          "scenario",
+          "meta"
+        ]
+      }
+    },
+    {
+      "name": "lending_start_lead",
+      "title": "Start the lending lead workflow",
+      "description": "Start the bank's lending lead workflow for one customer: a loan takeover from another bank, a top-up or a refinance. Starting it does NOT offer a loan. The workflow runs a credit pre-check in code, sends the lead to a Lending officer for review, and contacts the customer only after approval and consent. Pass your reasons, the figures from lending_calc_loan_scenario and the auditIds that support them.",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "scope": "lending.lead.start"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerRef": {
+            "type": "string",
+            "pattern": "^R-[A-Z0-9]{4,8}$",
+            "description": "Customer pseudonym. With a customer-bound token, only that customer."
+          },
+          "leadType": {
+            "enum": [
+              "LOAN_TAKEOVER",
+              "TOP_UP",
+              "REFINANCE"
+            ]
+          },
+          "loanRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^L-[A-Z0-9]{4,10}$"
+            }
+          },
+          "externalLoanEvidence": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "What shows a loan at another bank, e.g. a recurring payment to its counterparty group"
+          },
+          "estimatedMonthlyBenefitLkr": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,2})?$"
+          },
+          "reasons": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1000
+          },
+          "evidenceAuditIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9:_-]{8,120}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "customerRef",
+          "leadType",
+          "reasons",
+          "evidenceAuditIds",
+          "idempotencyKey"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "pattern": "^WF-[A-Z0-9-]{4,40}$"
+              },
+              "workflow": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "STARTED",
+                  "DUPLICATE"
+                ]
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "existing": {
+                "type": "boolean",
+                "description": "true when this key, or an open run of the same workflow for this customer, already existed"
+              }
+            },
+            "required": [
+              "runId",
+              "workflow",
+              "status",
+              "existing"
+            ]
+          },
+          "meta": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "run",
+          "meta"
+        ]
+      }
+    },
+    {
+      "name": "lending_get_workflow_status",
+      "title": "Get Credit and Lending workflow run status",
+      "description": "Read the status of a Credit and Lending workflow run you started, with its steps so far. Use it to report progress; it cannot change the run.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "scope": "lending.workflow.read"
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "pattern": "^WF-[A-Z0-9-]{4,40}$"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "workflow": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "RUNNING",
+                  "WAITING_APPROVAL",
+                  "WAITING_CUSTOMER",
+                  "COMPLETED",
+                  "DECLINED",
+                  "REJECTED",
+                  "FAILED"
+                ]
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "actor": {
+                      "enum": [
+                        "AGENT",
+                        "CODE",
+                        "HUMAN",
+                        "CUSTOMER",
+                        "WORKFLOW"
+                      ]
+                    },
+                    "step": {
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "runId",
+              "workflow",
+              "status",
+              "steps"
+            ]
+          },
+          "meta": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "run",
+          "meta"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+# Choreo Labs banking POC: the whole demo on one machine.  ./run.sh  (or: docker compose up -d --build)
+#
+#   bank            the mock bank's systems: cards, promotions, approvals, purchases            :8081 (internal)
+#   pipeline        raw source APIs (:8096) and the raw → curated load (:8095)
+#   curated-db      the curated department databases (vault, cards, marketing, core, lending)
+#   engine          Choreo Context Engine (API :8000, agents :8001 on loopback; engine:18000/18001 via engine-net)
+#   engine-db       the engine's own PostgreSQL (pgvector)
+#   engine-sync     registers the sources, writes the connector settings, keeps documents in step
+#   cdc-*           one change-feed connector per department database → engine
+#   mcp             the department MCP servers (Cards, Marketing, Core banking, Lending)
+#   data-api        the curated layer's read-only API (Core banking and Lending dashboards, bank events)
+#   agent           the card offer agent (Claude Haiku), on :9090 inside the network
+#   temporal        Temporal dev server for the durable workflows                               UI :8233
+#   workflows       the insights + card upgrade workflows and the bank's web pages              :9090
+name: choreolabs-banking-poc
+
+x-python: &python
+  build: { context: ., dockerfile: deploy/python/Dockerfile }
+  image: choreolabs-poc/python:local
+  restart: unless-stopped
+  environment: &pyenv { BIND_HOST: 0.0.0.0 }
+
+x-cdc: &cdc
+  build: { context: ., dockerfile: deploy/connector/Dockerfile }
+  image: choreolabs-poc/cdc-connector:local
+  restart: unless-stopped
+  volumes: [state:/state]
+  depends_on: { engine-sync: { condition: service_started }, curated-db: { condition: service_healthy } }
+
+services:
+  curated-db:
+    image: postgres:16
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=10", "-c", "max_wal_senders=10"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-local}
+      CURATION_WRITER_PASSWORD: ${CURATION_WRITER_PASSWORD:-change-me}
+      CONTEXT_ENGINE_PASSWORD: ${CONTEXT_ENGINE_PASSWORD:-change-me-too}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent-local}
+    volumes:
+      - ./data/db/schema.sql:/curated/schema.sql:ro
+      - ./data/db/card_offer_agent_role.sql:/curated/card_offer_agent_role.sql:ro
+      - ./data/db/mcp_views.sql:/curated/mcp_views.sql:ro
+      - ./data/db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - curated-data:/var/lib/postgresql/data
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 5s, timeout: 3s, retries: 30 }
+    restart: unless-stopped
+
+  bank:
+    build: { context: ., dockerfile: deploy/ballerina/Dockerfile, args: { SRC: bank, BAL_VERSION: "2201.14.2", JRE: "eclipse-temurin:25-jre" } }
+    image: choreolabs-poc/bank:local
+    volumes: [./deploy/config/bank.toml:/config/Config.toml.tmpl:ro]
+    healthcheck: { test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8081'"], interval: 5s, timeout: 3s, retries: 60 }
+    restart: unless-stopped
+
+  pipeline:
+    <<: *python
+    command: ["sh", "-c", "python3 data/raw_sources/raw_api.py & cd data/pipeline && exec python3 curate.py serve"]
+    ports: ["${BIND_ADDR:-127.0.0.1}:8096:8096"]     # the staff pages read the source systems' records from the browser
+    environment:
+      BANK_URL: http://bank:8081
+      BIND_HOST: 0.0.0.0
+      RAW_API_URL: http://127.0.0.1:8096
+      PGHOST: curated-db
+      PGPORT: "5432"
+      PGPASSWORD: ${CURATION_WRITER_PASSWORD:-change-me}
+      VAULT_SECRET: ${VAULT_SECRET:-demo-vault-secret-change-me}
+      MARKETING_CONNECTOR_TOML: /state/marketing-connector.toml
+    volumes: [state:/state]
+    depends_on: { curated-db: { condition: service_healthy }, bank: { condition: service_healthy } }
+
+  engine-db:
+    build: { context: ./context-engine/local/postgres }
+    image: choreolabs-poc/engine-db:local
+    environment: { POSTGRES_USER: context_engine, POSTGRES_PASSWORD: context_engine_local, POSTGRES_DB: postgres }
+    volumes:
+      - engine-db-data:/var/lib/postgresql/data
+      - ./context-engine/local/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U context_engine -d context_engine_provider"], interval: 5s, timeout: 3s, retries: 30 }
+    restart: unless-stopped
+
+  engine-tokens:
+    <<: *python
+    command: ["python3", "deploy/setup/tokens.py"]
+    volumes: [state:/state]
+    restart: "no"
+
+  engine-base:                       # only built (the engine image adds fastembed on top); exits at once
+    build: { context: ./context-engine/engine }
+    image: choreolabs-poc/engine-base:local
+    entrypoint: ["true"]
+    command: []
+    restart: "no"
+
+  engine:
+    build:
+      context: ./deploy/engine
+      additional_contexts: { engine-base: "service:engine-base" }
+    image: choreolabs-poc/engine:local
+    command: ["--host", "127.0.0.1", "--port", "8000"]      # static-token mode serves loopback only; see engine-net
+    environment:
+      CONTEXT_ENGINE_CONTROL_DATABASE_URL: postgresql://context_engine_app:context_engine_app_local@engine-db:5432/context_engine_control?sslmode=require
+      CONTEXT_ENGINE_PROVIDER_DATABASE_URL: postgresql://context_engine_app:context_engine_app_local@engine-db:5432/context_engine_provider?sslmode=require
+      CONTEXT_ENGINE_GRAPH_STORE: postgres
+      CONTEXT_ENGINE_AUTH_MODE: static
+      CONTEXT_ENGINE_STATIC_TOKENS_PATH: /state/static-tokens.json
+      CONTEXT_ENGINE_PUBLIC_PORT: "8001"
+      CONTEXT_ENGINE_INTERNAL_PORT: "8002"
+      CONTEXT_ENGINE_DATA_DIR: /data
+      CONTEXT_ENGINE_STAGING_BACKEND: filesystem
+      CONTEXT_ENGINE_STAGING_PATH: /data/staging
+      CONTEXT_ENGINE_KNOWLEDGE_STORAGE_PATH: /data/knowledge
+      CONTEXT_ENGINE_ACCESS_CONTROL_REQUIRED: "true"
+      CONTEXT_ENGINE_ANSWERS_ENABLED: "true"
+      CONTEXT_ENGINE_CHUNK_TOKENS: "512"
+      CONTEXT_ENGINE_WORKER_CONCURRENCY: "${ENGINE_WORKERS:-8}"
+      CONTEXT_ENGINE_LOG_LEVEL: INFO
+      CONTEXT_ENGINE_MODEL_PROVIDER: anthropic
+      CONTEXT_ENGINE_MODEL_NAME: anthropic/${CLAUDE_MODEL:-claude-haiku-5-5}
+      CONTEXT_ENGINE_MODEL_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY in .env}
+      CONTEXT_ENGINE_EMBEDDING_PROVIDER: fastembed
+      CONTEXT_ENGINE_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
+      CONTEXT_ENGINE_EMBEDDING_DIMENSIONS: "384"
+      CONTEXT_ENGINE_EMBEDDING_API_KEY: local-fastembed      # fastembed needs no key; the engine wants a value
+      FASTEMBED_CACHE_PATH: /data/fastembed
+      HF_HOME: /data/hf
+      CONTEXT_ENGINE_DESCRIPTION: >-
+        The bank's curated data, linked by customer pseudonym (R-xxxx): Cards (cards, card products, merchants, and
+        every card purchase as posted: date, day of week, amount, merchant), Marketing (promotions and their card
+        tiers, offer history), Core banking (customers, accounts, fixed deposits, standing orders), Lending (loans
+        with arrears and remaining term, loan applications), promotion and product terms, the offer policy and data
+        ownership. No account transactions or loan repayments.
+    volumes: [engine-data:/data, state:/state:ro]
+    depends_on:
+      engine-db: { condition: service_healthy }
+      engine-tokens: { condition: service_completed_successfully }
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/v1/health/ready', timeout=3)"], interval: 10s, timeout: 5s, retries: 60, start_period: 30s }
+    restart: unless-stopped
+
+  engine-net:                        # makes the engine reachable on the Docker network as engine:18000 / engine:18001
+    <<: *python
+    command: ["python3", "deploy/setup/forward.py"]
+    network_mode: "service:engine"
+    depends_on: { engine: { condition: service_started } }
+
+  engine-sync:
+    <<: *python
+    command: ["python3", "deploy/setup/sync.py"]
+    environment:
+      ENGINE_API: http://engine:18000
+      RAW_API_URL: http://pipeline:8096
+      CONTEXT_ENGINE_PASSWORD: ${CONTEXT_ENGINE_PASSWORD:-change-me-too}
+    volumes: [state:/state]
+    depends_on: { engine: { condition: service_healthy }, engine-net: { condition: service_started }, pipeline: { condition: service_started } }
+
+  cdc-cards: { <<: *cdc, environment: { DEPT: cards } }
+  cdc-marketing: { <<: *cdc, environment: { DEPT: marketing } }
+  cdc-core: { <<: *cdc, environment: { DEPT: core } }
+  cdc-lending: { <<: *cdc, environment: { DEPT: lending } }
+
+  mcp:
+    <<: *python
+    command: ["python3", "data/mcp/bank_mcp_server.py"]
+    environment:
+      PGHOST: curated-db
+      PGPORT: "5432"
+      PGUSER: card_offer_agent_ro
+      PGPASSWORD: ${AGENT_DB_PASSWORD:-agent-local}
+      BANK_MCP_PORT: "8098"
+      BIND_HOST: 0.0.0.0
+    depends_on: { curated-db: { condition: service_healthy } }
+
+  data-api:                          # the curated layer's read-only API: Core banking and Lending dashboards, bank events
+    <<: *python
+    command: ["python3", "data/pipeline/data_api.py"]
+    environment:
+      PGHOST: curated-db
+      PGPORT: "5432"
+      PGUSER: card_offer_agent_ro
+      PGPASSWORD: ${AGENT_DB_PASSWORD:-agent-local}
+      DATA_API_PORT: "8097"
+      BIND_HOST: 0.0.0.0
+    depends_on: { curated-db: { condition: service_healthy } }
+
+  agent:
+    build: { context: ., dockerfile: deploy/ballerina/Dockerfile, args: { SRC: agent/card_offer_agent, BAL_VERSION: "2201.14.2", JRE: "eclipse-temurin:25-jre" } }
+    image: choreolabs-poc/card-offer-agent:local
+    environment:
+      DEMO_CLAUDE_URL: ${CLAUDE_URL:-https://api.anthropic.com}
+      DEMO_CLAUDE_API_KEY: ${ANTHROPIC_API_KEY:?Set ANTHROPIC_API_KEY in .env}
+      CONTEXT_ENGINE_MCP_MCP_URL: http://engine:18001/v1/mcp
+      CARDS_DEPT_MCP_MCP_URL: http://mcp:8098/cards-mcp/mcp
+      MARKETING_DEPT_MCP_MCP_URL: http://mcp:8098/marketing-mcp/mcp
+      CORE_BANKING_DEPT_MCP_MCP_URL: http://mcp:8098/core-banking-mcp/mcp
+      LENDING_DEPT_MCP_MCP_URL: http://mcp:8098/lending-mcp/mcp
+    entrypoint: ["sh", "/entry.sh"]
+    volumes: [state:/state:ro, ./deploy/agent/entry.sh:/entry.sh:ro, ./agent-manager/state:/amp:ro]
+    # Agent Manager's gateway (its traces endpoint) routes by hostname; the k3d load balancer publishes it on the host.
+    extra_hosts: ["default-default.gateway.localhost:host-gateway"]
+    depends_on: { engine: { condition: service_healthy }, mcp: { condition: service_started }, amp-llm: { condition: service_started } }
+    restart: unless-stopped
+
+  # The agent's route to Claude through Agent Manager's AI gateway (moves its key into the gateway's API-Key header).
+  amp-llm:
+    image: nginx:1.27-alpine
+    volumes: [./deploy/amp-llm/nginx.conf:/etc/nginx/conf.d/default.conf:ro]
+    extra_hosts: ["default-default.gateway.localhost:host-gateway"]
+    restart: unless-stopped
+
+  temporal:
+    image: temporalio/temporal:1.10.1
+    # Workflow state in a file on a volume, so running workflows survive a restart (start-dev keeps it in memory).
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--ui-ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db"]
+    volumes: [temporal-data:/home/temporal]   # the image user owns it, so a new volume is writable
+    ports: ["${BIND_ADDR:-127.0.0.1}:8233:8233"]
+    restart: unless-stopped
+
+  workflows:
+    build: { context: ., dockerfile: deploy/ballerina/Dockerfile, args: { SRC: workflows, BAL_VERSION: "2201.14.2", JRE: "eclipse-temurin:25-jre" } }
+    image: choreolabs-poc/workflows:local
+    environment:
+      NEEDS_TOKENS: "1"
+    volumes: [./deploy/config/workflows.toml:/config/Config.toml.tmpl:ro, state:/state:ro]
+    ports: ["${BIND_ADDR:-127.0.0.1}:9090:9090"]
+    depends_on:
+      bank: { condition: service_healthy }
+      data-api: { condition: service_started }
+      temporal: { condition: service_started }
+      engine-sync: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  temporal-data:
+  curated-data:
+  engine-db-data:
+  engine-data:
+  state:

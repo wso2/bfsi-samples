@@ -1,0 +1,76 @@
+# Core banking curated layer (core_curated) → the Choreo Context Engine's graph.
+# Each table's rows arrive as records of that table's collection, and the engine runs a row only through the
+# triples maps of its table. Every department uses the same addresses, so one customer, card, product,
+# merchant or promotion is one node across Cards, Marketing and Core banking:
+#   https://bank.example/customer/{customer_ref}   https://bank.example/card/{card_ref}
+#   https://bank.example/product/{product_code}    https://bank.example/merchant/{merchant_id}
+#   https://bank.example/promotion/{promo_id}      https://bank.example/account/{account_ref}
+@prefix rr:   <http://www.w3.org/ns/r2rml#> .
+@prefix rml:  <http://semweb.mmlab.be/ns/rml#> .
+@prefix ql:   <http://semweb.mmlab.be/ns/ql#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix bank: <https://bank.example/ontology/> .
+
+<#Customer> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.customers[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:class bank:Customer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "customer_ref" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:segment ; rr:objectMap [ rml:reference "segment" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:customerSince ; rr:objectMap [ rml:reference "customer_since" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:ageBand ; rr:objectMap [ rml:reference "age_band" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:city ; rr:objectMap [ rml:reference "city" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:incomeBand ; rr:objectMap [ rml:reference "income_band" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:status ; rr:objectMap [ rml:reference "status" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#Account> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.accounts[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/account/{account_ref}" ; rr:class bank:Account ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "account_ref" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:heldBy ; rr:objectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:accountType ; rr:objectMap [ rml:reference "account_type" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:currency ; rr:objectMap [ rml:reference "currency" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:status ; rr:objectMap [ rml:reference "status" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:openedOn ; rr:objectMap [ rml:reference "opened_on" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:balanceBand ; rr:objectMap [ rml:reference "balance_band" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#AccountHolder> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.accounts[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:class bank:Customer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "customer_ref" ] ] .
+
+<#FixedDeposit> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.fixed_deposits[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/fixed-deposit/{fd_ref}" ; rr:class bank:FixedDeposit ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "fd_ref" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:heldBy ; rr:objectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:principalBand ; rr:objectMap [ rml:reference "principal_band" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:ratePct ; rr:objectMap [ rml:reference "rate_pct" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:termMonths ; rr:objectMap [ rml:reference "term_months" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:startDate ; rr:objectMap [ rml:reference "start_date" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:maturityDate ; rr:objectMap [ rml:reference "maturity_date" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:maturityInstruction ; rr:objectMap [ rml:reference "maturity_instruction" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#DepositHolder> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.fixed_deposits[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:class bank:Customer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "customer_ref" ] ] .
+
+<#StandingOrder> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.standing_orders[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/standing-order/{so_id}" ; rr:class bank:StandingOrder ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "so_id" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:payer ; rr:objectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:fromAccount ; rr:objectMap [ rr:template "https://bank.example/account/{account_ref}" ; rr:termType rr:IRI ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:payeeGroup ; rr:objectMap [ rml:reference "payee_group" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:amountLkr ; rr:objectMap [ rml:reference "amount_lkr" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:frequency ; rr:objectMap [ rml:reference "frequency" ] ] ;
+  rr:predicateObjectMap [ rr:predicate bank:nextDate ; rr:objectMap [ rml:reference "next_date" ] ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:comment ; rr:objectMap [ rml:reference "summary" ] ] .
+
+<#OrderPayer> a rr:TriplesMap ;
+  rml:logicalSource [ rml:source "record.json" ; rml:referenceFormulation ql:JSONPath ; rml:iterator "$.standing_orders[*]" ] ;
+  rr:subjectMap [ rr:template "https://bank.example/customer/{customer_ref}" ; rr:class bank:Customer ] ;
+  rr:predicateObjectMap [ rr:predicate rdfs:label ; rr:objectMap [ rml:reference "customer_ref" ] ] .

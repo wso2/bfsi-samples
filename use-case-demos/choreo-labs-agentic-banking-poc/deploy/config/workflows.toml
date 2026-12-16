@@ -1,0 +1,46 @@
+servicePort = 9090
+managementUrl = "http://localhost:8234"
+
+[choreolabs.insight_workflows.bank]
+bankUrl = "http://bank:8081"
+
+[choreolabs.insight_workflows.agents]
+cardOfferAgentUrl = "${CARD_OFFER_AGENT_URL:-http://agent:9090/promotion-insight}"
+cardOfferAgentPath = ""                # the URL already ends at the agent's endpoint
+cardOfferAgentApiKey = "${CARD_OFFER_AGENT_API_KEY}"
+# Each run is one trace in Agent Manager (the workflow's call is its root span), linked from the Insights page.
+ampConsoleUrl = "${AMP_CONSOLE_URL}"
+ampProject = "${AMP_PROJECT}"
+ampAgent = "${AMP_AGENT}"
+ampOtelUrl = "${AMP_OTEL_URL}"
+ampTraceKey = "${AMP_TRACE_KEY}"
+# Each run's model tokens and cost, read back from its trace.
+ampTracesUrl = "${AMP_TRACES_URL}"
+ampTokenUrl = "${AMP_TOKEN_URL}"
+ampClientId = "${AMP_CLIENT_ID}"
+ampClientSecret = "${AMP_CLIENT_SECRET}"
+
+[choreolabs.insight_workflows.context_engine]
+contextEngineUrl = "http://engine:18001"
+contextEngineToken = "${AGENT_TOKEN}"
+curationUrl = "http://pipeline:8095"
+
+[choreolabs.insight_workflows.insight_runs]
+dataApiUrl = "http://data-api:8097"
+
+[choreolabs.insight_workflows.card_upgrade]
+customerReplyWaitSeconds = 86400    # 1 day (stands in for 7 days)
+officerApprovalWaitSeconds = 86400  # 1 day for the Card Centre to decide, then the request expires
+purchaseCheckIntervalSeconds = 15   # stands in for 1 day
+purchaseCheckAttempts = 12          # stands in for ~2 weeks
+
+[ballerina.workflow]
+mode = "SELF_HOSTED"
+url = "temporal:7233"
+namespace = "default"
+taskQueue = "BANK_INSIGHT_QUEUE"
+
+[ballerina.workflow.management.rest]
+enableManagementApi = true
+port = 8234
+enableBasicAuth = false             # local demo only

@@ -1,0 +1,21 @@
+llmProviders:
+  - provider: demo-claude
+    env:
+      url: DEMO_CLAUDE_URL
+      apikey: DEMO_CLAUDE_API_KEY
+mcpServers:
+  - proxy: context-engine-mcp
+    env:
+      url: CONTEXT_ENGINE_MCP_MCP_URL
+  - proxy: cards-dept-mcp
+    env:
+      url: CARDS_DEPT_MCP_MCP_URL
+  - proxy: marketing-dept-mcp
+    env:
+      url: MARKETING_DEPT_MCP_MCP_URL
+  - proxy: core-banking-dept-mcp
+    env:
+      url: CORE_BANKING_DEPT_MCP_MCP_URL
+  - proxy: lending-dept-mcp
+    env:
+      url: LENDING_DEPT_MCP_MCP_URL

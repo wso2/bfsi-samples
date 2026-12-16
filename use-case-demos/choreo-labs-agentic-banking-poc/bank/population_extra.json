@@ -1,0 +1,959 @@
+{
+ "C-6001": {
+  "segment": "PRIVATE",
+  "income": "LKR_1M_PLUS",
+  "opened": "2018-05-15",
+  "utilisation": 63.59,
+  "balance": 1559000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": []
+ },
+ "C-6002": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2023-11-26",
+  "utilisation": 22.6,
+  "balance": 2889000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6003": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-03-15",
+  "utilisation": 60.12,
+  "balance": 2660000,
+  "archetype": "EVERYDAY",
+  "second_habits": []
+ },
+ "C-6004": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-07-14",
+  "utilisation": 55.15,
+  "balance": 2249000,
+  "archetype": "HOMEMART",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6005": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2025-07-21",
+  "utilisation": 29.62,
+  "balance": 1256000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6006": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2021-11-03",
+  "utilisation": 25.58,
+  "balance": 1652000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "MERIDIAN_MON",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6007": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-01-15",
+  "utilisation": 61.45,
+  "balance": 2869000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6008": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2020-10-01",
+  "utilisation": 56.6,
+  "balance": 2827000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "MERIDIAN_MON",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6009": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-01-09",
+  "utilisation": 44.29,
+  "balance": 1348000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6010": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-07-02",
+  "utilisation": 66.62,
+  "balance": 1238000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": [
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6011": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2022-04-11",
+  "utilisation": 12.26,
+  "balance": 1811000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "GREENBASKET_WKND"
+  ]
+ },
+ "C-6012": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2024-05-23",
+  "utilisation": 14.35,
+  "balance": 483000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": [
+   "HOMEMART_WED",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6013": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2020-09-24",
+  "utilisation": 55.65,
+  "balance": 340000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6014": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2022-12-24",
+  "utilisation": 11.02,
+  "balance": 2863000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6015": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-09-01",
+  "utilisation": 66.61,
+  "balance": 1883000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": []
+ },
+ "C-6016": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-12-28",
+  "utilisation": 65.72,
+  "balance": 2988000,
+  "archetype": "HOMEMART",
+  "second_habits": []
+ },
+ "C-6017": {
+  "segment": "PRIVATE",
+  "income": "LKR_1M_PLUS",
+  "opened": "2019-11-24",
+  "utilisation": 22.54,
+  "balance": 1479000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6018": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-01-28",
+  "utilisation": 16.73,
+  "balance": 234000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": []
+ },
+ "C-6019": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2025-02-26",
+  "utilisation": 8.89,
+  "balance": 1659000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6020": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2023-05-06",
+  "utilisation": 37.79,
+  "balance": 2324000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6021": {
+  "segment": "PRIVATE",
+  "income": "LKR_1M_PLUS",
+  "opened": "2025-06-23",
+  "utilisation": 31.12,
+  "balance": 1945000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": []
+ },
+ "C-6022": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-11-13",
+  "utilisation": 62.63,
+  "balance": 1253000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6023": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-04-22",
+  "utilisation": 58.78,
+  "balance": 1680000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6024": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-06-25",
+  "utilisation": 25.44,
+  "balance": 1369000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "MERIDIAN_MON",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6025": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-02-04",
+  "utilisation": 37.97,
+  "balance": 650000,
+  "archetype": "GREENBASKET",
+  "second_habits": []
+ },
+ "C-6026": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-03-16",
+  "utilisation": 20.31,
+  "balance": 190000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6027": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2023-08-28",
+  "utilisation": 15.28,
+  "balance": 2834000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6028": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2022-03-26",
+  "utilisation": 65.98,
+  "balance": 2916000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6029": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-06-03",
+  "utilisation": 68.28,
+  "balance": 2081000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6030": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-02-01",
+  "utilisation": 66.75,
+  "balance": 2700000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": []
+ },
+ "C-6031": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-07-22",
+  "utilisation": 45.91,
+  "balance": 2880000,
+  "archetype": "EVERYDAY",
+  "second_habits": []
+ },
+ "C-6032": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-10-20",
+  "utilisation": 48.99,
+  "balance": 1405000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6033": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2022-05-19",
+  "utilisation": 37.49,
+  "balance": 1173000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6034": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-12-11",
+  "utilisation": 41.97,
+  "balance": 1797000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6035": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2025-08-15",
+  "utilisation": 18.13,
+  "balance": 2526000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": [
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6036": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-11-07",
+  "utilisation": 25.79,
+  "balance": 911000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6037": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-09-20",
+  "utilisation": 9.53,
+  "balance": 1184000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6038": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2022-04-16",
+  "utilisation": 12.51,
+  "balance": 1151000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6039": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2020-09-21",
+  "utilisation": 30.53,
+  "balance": 451000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6040": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-06-04",
+  "utilisation": 51.86,
+  "balance": 105000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6041": {
+  "segment": "PRIVATE",
+  "income": "LKR_1M_PLUS",
+  "opened": "2018-11-11",
+  "utilisation": 57.58,
+  "balance": 1125000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6042": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2022-11-28",
+  "utilisation": 21.69,
+  "balance": 1364000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": []
+ },
+ "C-6043": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2024-12-02",
+  "utilisation": 34.17,
+  "balance": 1592000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": [
+   "GREENBASKET_WKND"
+  ]
+ },
+ "C-6044": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2022-05-01",
+  "utilisation": 54.32,
+  "balance": 2714000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6045": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2024-03-25",
+  "utilisation": 27.26,
+  "balance": 2644000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": [
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6046": {
+  "segment": "PRIVATE",
+  "income": "LKR_1M_PLUS",
+  "opened": "2024-03-20",
+  "utilisation": 51.53,
+  "balance": 1779000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6047": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2025-02-03",
+  "utilisation": 42.36,
+  "balance": 2171000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": []
+ },
+ "C-6048": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-09-27",
+  "utilisation": 23.32,
+  "balance": 1090000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": []
+ },
+ "C-6049": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-03-06",
+  "utilisation": 20.09,
+  "balance": 205000,
+  "archetype": "GREENBASKET",
+  "second_habits": []
+ },
+ "C-6050": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2021-06-26",
+  "utilisation": 11.05,
+  "balance": 2618000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6051": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2020-09-14",
+  "utilisation": 62.73,
+  "balance": 2683000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6052": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-12-27",
+  "utilisation": 61.62,
+  "balance": 1311000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6053": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-03-14",
+  "utilisation": 20.43,
+  "balance": 442000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": []
+ },
+ "C-6054": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-06-07",
+  "utilisation": 45.37,
+  "balance": 2513000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6055": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-11-02",
+  "utilisation": 46.47,
+  "balance": 1572000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": [
+   "MERIDIAN_MON",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6056": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2020-07-11",
+  "utilisation": 30.18,
+  "balance": 1477000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "HOMEMART_WED",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6057": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2023-04-25",
+  "utilisation": 11.67,
+  "balance": 2895000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": []
+ },
+ "C-6058": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-05-21",
+  "utilisation": 40.95,
+  "balance": 1312000,
+  "archetype": "HOMEMART",
+  "second_habits": [
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6059": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2021-09-19",
+  "utilisation": 28.43,
+  "balance": 2243000,
+  "archetype": "EVERYDAY",
+  "second_habits": []
+ },
+ "C-6060": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-12-26",
+  "utilisation": 52.09,
+  "balance": 978000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": []
+ },
+ "C-6061": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-04-03",
+  "utilisation": 40.69,
+  "balance": 2048000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6062": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-08-10",
+  "utilisation": 13.99,
+  "balance": 1169000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6063": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-08-19",
+  "utilisation": 45.0,
+  "balance": 1217000,
+  "archetype": "HOMEMART",
+  "second_habits": []
+ },
+ "C-6064": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-08-04",
+  "utilisation": 13.21,
+  "balance": 2256000,
+  "archetype": "HOMEMART",
+  "second_habits": []
+ },
+ "C-6065": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2022-04-28",
+  "utilisation": 52.53,
+  "balance": 1949000,
+  "archetype": "FRESHLANE_SAT_SMALL",
+  "second_habits": []
+ },
+ "C-6066": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2019-07-15",
+  "utilisation": 13.63,
+  "balance": 1327000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": []
+ },
+ "C-6067": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-10-20",
+  "utilisation": 58.53,
+  "balance": 878000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": [
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6068": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2024-05-13",
+  "utilisation": 24.25,
+  "balance": 457000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6069": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-02-08",
+  "utilisation": 69.42,
+  "balance": 350000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "GREENBASKET_WKND"
+  ]
+ },
+ "C-6070": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-08-01",
+  "utilisation": 20.91,
+  "balance": 2292000,
+  "archetype": "FRESHLANE_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6071": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-03-13",
+  "utilisation": 31.95,
+  "balance": 2590000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6072": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-05-02",
+  "utilisation": 68.96,
+  "balance": 1152000,
+  "archetype": "HOMEMART",
+  "second_habits": []
+ },
+ "C-6073": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-05-04",
+  "utilisation": 43.16,
+  "balance": 1584000,
+  "archetype": "FRESHLANE_EXPRESS",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6074": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-09-12",
+  "utilisation": 50.86,
+  "balance": 44000,
+  "archetype": "HOMEMART",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6075": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2024-02-27",
+  "utilisation": 56.98,
+  "balance": 1327000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6076": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-07-25",
+  "utilisation": 39.0,
+  "balance": 2188000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "MERIDIAN_MON"
+  ]
+ },
+ "C-6077": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2024-09-24",
+  "utilisation": 20.88,
+  "balance": 1842000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": [
+   "THREADLINE_FRI",
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6078": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2022-08-08",
+  "utilisation": 65.8,
+  "balance": 1174000,
+  "archetype": "GREENBASKET",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "HOMEMART_WED"
+  ]
+ },
+ "C-6079": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-02-13",
+  "utilisation": 65.75,
+  "balance": 2988000,
+  "archetype": "FRESHLANE_SAT_SOMETIMES",
+  "second_habits": [
+   "TUKGO_WEEKDAY"
+  ]
+ },
+ "C-6080": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2020-03-15",
+  "utilisation": 36.35,
+  "balance": 496000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6081": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-04-25",
+  "utilisation": 60.41,
+  "balance": 1983000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6082": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2021-12-15",
+  "utilisation": 61.2,
+  "balance": 785000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6083": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2018-03-13",
+  "utilisation": 20.42,
+  "balance": 1213000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "THREADLINE_FRI"
+  ]
+ },
+ "C-6084": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2024-08-02",
+  "utilisation": 24.23,
+  "balance": 1420000,
+  "archetype": "FRESHLANE_SAT",
+  "second_habits": [
+   "PALMGROVE_FRI",
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6085": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2024-11-26",
+  "utilisation": 65.42,
+  "balance": 2087000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "PALMGROVE_FRI"
+  ]
+ },
+ "C-6086": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-11-13",
+  "utilisation": 24.76,
+  "balance": 514000,
+  "archetype": "HOMEMART",
+  "second_habits": []
+ },
+ "C-6087": {
+  "segment": "MASS_AFFLUENT",
+  "income": "LKR_300K_500K",
+  "opened": "2018-06-24",
+  "utilisation": 31.13,
+  "balance": 596000,
+  "archetype": "EVERYDAY",
+  "second_habits": []
+ },
+ "C-6088": {
+  "segment": "MASS",
+  "income": "LKR_100K_300K",
+  "opened": "2022-12-01",
+  "utilisation": 46.54,
+  "balance": 307000,
+  "archetype": "FRESHLANE_SUN",
+  "second_habits": [
+   "SWIFTRIDE_WEEKDAY"
+  ]
+ },
+ "C-6089": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2018-06-25",
+  "utilisation": 56.51,
+  "balance": 413000,
+  "archetype": "TUKGO_WEEKDAY",
+  "second_habits": []
+ },
+ "C-6090": {
+  "segment": "AFFLUENT",
+  "income": "LKR_500K_1M",
+  "opened": "2020-03-08",
+  "utilisation": 47.56,
+  "balance": 2391000,
+  "archetype": "EVERYDAY",
+  "second_habits": [
+   "GREENBASKET_WKND",
+   "THREADLINE_FRI"
+  ]
+ }
+}

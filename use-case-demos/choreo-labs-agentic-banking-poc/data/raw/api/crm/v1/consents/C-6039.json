@@ -1,0 +1,9 @@
+{
+  "cif": "C-6039",
+  "marketing_sms": true,
+  "marketing_push": true,
+  "marketing_email": true,
+  "do_not_disturb": false,
+  "preferred_channel": "PUSH",
+  "updated_at": "2026-10-08T09:15:00+05:30"
+}
