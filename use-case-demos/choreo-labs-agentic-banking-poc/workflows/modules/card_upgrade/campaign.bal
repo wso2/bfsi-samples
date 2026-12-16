@@ -48,12 +48,23 @@ isolated function setCampaignRawLog(string campaignId, json rawLog, json agentRu
     }
 }
 
+# One row per customer: a retried activity replaces the customer's row instead of adding a second one.
 isolated function addCampaignRow(string campaignId, CampaignRow row) {
     CampaignRow r = row.clone();
     lock {
         Campaign? c = campaigns[campaignId];
         if c is Campaign {
-            c.rows.push(r.clone());
+            int? at = ();
+            foreach int i in 0 ..< c.rows.length() {
+                if c.rows[i].customerId == r.customerId {
+                    at = i;
+                }
+            }
+            if at is int {
+                c.rows[at] = r.clone();
+            } else {
+                c.rows.push(r.clone());
+            }
         }
     }
 }

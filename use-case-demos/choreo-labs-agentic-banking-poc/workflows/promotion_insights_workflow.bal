@@ -59,12 +59,19 @@ function promotionInsightsWorkflow(workflow:Context ctx, card_upgrade:InsightsIn
     card_upgrade:PromotionTerms promo = findings.promo;
     card_upgrade:Assessment[] results = findings.assessments;
 
-    // 4. A case for every customer the offer fits
+    // 4. A case for every customer the offer fits. One customer's failure doesn't stop the others: it is
+    //    recorded on their row, and the campaign still finishes.
     int opened = 0;
     foreach card_upgrade:Assessment a in results {
         if a.decision.status != "NO_MATCH" {
-            string _ = check ctx->callActivity(startCardCase, {"campaignId": insightsId, "assessment": a, "promo": promo});
-            opened += 1;
+            string|error started = ctx->callActivity(startCardCase, {"campaignId": insightsId, "assessment": a, "promo": promo},
+                retryPolicy = SAFE_RETRY);
+            if started is error {
+                boolean _ = check ctx->callActivity(card_upgrade:caseNotOpened,
+                    {"campaignId": insightsId, "customerId": a.customerId, "customerToken": a.customerToken, "reason": started.message()}, retryPolicy = SAFE_RETRY);
+            } else {
+                opened += 1;
+            }
         }
     }
 
@@ -86,7 +93,13 @@ function startCardCase(string campaignId, card_upgrade:Assessment assessment, ca
     cases:audit(caseId, "AGENT", "Card-gap agent (from the campaign)", string `${d.status}: ${d.reasoning}`, d.toJson());
     card_upgrade:CardUpgradeInput input = {caseId, campaignId, customerId: assessment.customerId, promo, decision: d,
         card: assessment.card, customerToken: assessment.customerToken};
-    string workflowId = check workflow:run(cardUpgradeWorkflow, input);
+    // The case ID is the workflow's ID, so a retried activity joins the case it already started instead of a second one.
+    string|workflow:InstanceAlreadyExistsError|error run = workflow:runWithId(cardUpgradeWorkflow, caseId, input,
+        ifRunning = workflow:USE_EXISTING, ifClosed = workflow:REJECT_DUPLICATE);
+    if run is error && !(run is workflow:InstanceAlreadyExistsError) {
+        return run;
+    }
+    string workflowId = caseId;
     _ = openCase(caseId, workflowId, "Card upgrade", assessment.customerId);
     card_upgrade:setCampaignAction(campaignId, assessment.customerId,
         d.status == "GAP" ? "Upgrade offer sent" : d.status == "SWITCH" ? "New-card offer sent" : "Reminder sent", caseId);

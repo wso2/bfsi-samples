@@ -35,7 +35,7 @@ TABLES = {
  "cards": [("card", "card_ref", "customer_ref product_id network tier card_type status opened_on expiry_month credit_limit_band utilisation_pct is_primary snapshot_date"),
            ("product", "product_id", "name network tier card_type annual_fee_lkr min_monthly_income_lkr active_from active_to"),
            ("merchant", "merchant_id", "brand category aliases approved_by version"),
-           # a recent slice of the purchases (November); the full history stays with the Cards MCP server
+           # a recent slice of the purchases (from 15 November); the full history stays with the Cards MCP server
            ("card_purchase", "txn_id", "card_ref customer_ref txn_datetime posted_date amount_lkr txn_type mcc merchant_name_raw merchant_id terminal_city channel currency original_amount day_of_week is_visit")],
  "marketing": [("promotion", "promotion_id", "merchant_id merchant_brand merchant_ids mcc days_of_week valid_from valid_to channel funded_by terms_text"),
                ("promotion_tier", "tier_id", "promotion_id network tier card_type discount_pct min_bill_lkr max_discount_per_bill_lkr"),

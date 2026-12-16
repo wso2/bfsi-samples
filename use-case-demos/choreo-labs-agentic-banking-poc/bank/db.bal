@@ -20,6 +20,8 @@ import ballerinax/h2.driver as _;
 import ballerinax/java.jdbc;
 
 configurable int maxQueryRows = 200;
+# The read-only database user the agent's queries run as (an in-memory H2 database, created at start).
+configurable string agentDbPassword = "agent-ro-change-me";
 
 const DB_URL = "jdbc:h2:mem:bankdata;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE";
 
@@ -44,9 +46,13 @@ function initAgentDb() returns jdbc:Client|error {
     _ = check adminDb->execute(`CREATE TABLE promotions (promo_id VARCHAR(32) PRIMARY KEY, month_label VARCHAR(32),
         merchant VARCHAR(64), offer_text VARCHAR(1024))`);
     // The agent's database user: SELECT only.
-    _ = check adminDb->execute(`CREATE USER agent_ro PASSWORD 'agent_ro'`);
+    // The password goes in as a string literal (CREATE USER takes no parameters); single quotes are escaped.
+    string pw = re `'`.replaceAll(agentDbPassword, "''");
+    sql:ParameterizedQuery createUser = ``;
+    createUser.strings = [string `CREATE USER agent_ro PASSWORD '${pw}'`].cloneReadOnly();
+    _ = check adminDb->execute(createUser);
     _ = check adminDb->execute(`GRANT SELECT ON SCHEMA public TO agent_ro`);
-    jdbc:Client ro = check new (DB_URL, "agent_ro", "agent_ro");
+    jdbc:Client ro = check new (DB_URL, "agent_ro", agentDbPassword);
     return ro;
 }
 

@@ -66,7 +66,7 @@ cd bfsi-samples/use-case-demos/choreo-labs-agentic-banking-poc
 ./run.sh            # On the first run, creates .env. Add your ANTHROPIC_API_KEY and run it again.
 ```
 
-The initial run builds all components (approximately 3-5 minutes). It then installs Choreo Agent Manager in its own local cluster (approximately 15–20 minutes), while the Context Engine indexes the bank's data (approximately 5-8 minutes on a 4-CPU machine).
+The initial run installs Choreo Agent Manager in its own local cluster (approximately 15–20 minutes) in the background, while it builds all components and the Context Engine indexes the bank's data. The first run takes about 20–25 minutes on a fast network; it downloads several GB of images, so a slow network takes longer.
 
 The `run.sh` script prints the relevant URLs once indexing is complete, allowing you to publish a promotion and start the workflow immediately. Subsequent runs take only a few minutes.
 
@@ -90,15 +90,55 @@ The URLs use `BASE_URI` from `.env`, which defaults to `http://127.0.0.1` (this 
 
 `./stop.sh` stops all services while preserving the data. `./reset.sh` deletes all data, allowing the next `./run.sh` execution to start with a clean environment.
 
-## Try It (Approximately 5 Minutes)
+## Try It (Approximately 10 Minutes)
 
-1. **Card Centre › Promotions** (http://127.0.0.1:9090/marketing): Open *New promotion*, select the FreshLane Market draft (20% off on Saturdays, exclusively for Nova Platinum and Nova Infinite cardholders), and click **Publish**.
-2. **Insights** (http://127.0.0.1:9090/insights): The promotion event appears, triggering the insights workflow. The workflow waits until the Context Engine has indexed the promotion. The Card Offer Agent then screens every cardholder (approximately 1–2 minutes). The resulting shortlist shows who cannot access the offer with their current card, their potential savings, and the recommended upgrade.
-3. **Customer app** (http://127.0.0.1:9090/app): Kavin receives the offer and accepts the free card upgrade.
-4. **Card Centre** (http://127.0.0.1:9090/cards): Approve Kavin's upgrade request. His card is upgraded to Nova Platinum.
-5. **Customer app**: Return to the customer app and make a purchase at FreshLane on a Saturday. The workflow confirms the savings.
+**Run the use case**
 
-Every workflow step is visible in the Temporal UI at http://127.0.0.1:8233.
+1. **Publish the promotion:** [Card Centre › Promotions › New promotion](http://127.0.0.1:9090/marketing). Select the FreshLane Market draft (20% off on Saturdays, only for Nova Platinum and Nova Infinite cards) and click **Publish**.
+
+   <img src="docs/images/try-it/1-publish-promotion.jpg" width="720" alt="New promotion: the FreshLane Market draft">
+
+2. **Watch the agent work:** [Insights](http://127.0.0.1:9090/insights). The promotion starts the insights workflow, which waits for the Context Engine to index it; the Card Offer Agent then screens every cardholder (1–2 minutes) and shortlists who can't get the offer with their card, what they'd save, and the card that fixes it.
+
+   <img src="docs/images/try-it/2-insights-shortlist.jpg" width="720" alt="Insights: the agent shortlists the customers">
+
+3. **Kavin gets the offer:** [Customer app](http://127.0.0.1:9090/app). Kavin accepts the free upgrade.
+
+   <img src="docs/images/try-it/3-customer-offer.jpg" width="360" alt="Customer app: Kavin sees the offer">
+
+4. **The bank approves:** [Card Centre › Approvals](http://127.0.0.1:9090/cards). Approve Kavin's upgrade; his card becomes Nova Platinum.
+
+   <img src="docs/images/try-it/4-approve-upgrade.jpg" width="720" alt="Card Centre: approve the upgrade">
+
+5. **The saving is confirmed:** back in the [customer app](http://127.0.0.1:9090/app), make a Saturday purchase at FreshLane. The workflow confirms the saving.
+
+   <img src="docs/images/try-it/5-saving-confirmed.jpg" width="360" alt="Customer app: card upgraded, saving confirmed">
+
+**See how the platform ran it**
+
+6. **Every run is traced:** [Agent Manager › Traces](http://console.amp.localhost:8080/org/default/project/agentic-banking-platform/agents/card-offer-agent/environment/default/observability/traces) (admin / admin). Open the run: every model call and tool call is a span (the Context Engine and department MCP queries) with its inputs, outputs and timing. If the run isn't listed, widen the time range.
+
+   <img src="docs/images/try-it/6-agent-manager-trace.jpg" width="720" alt="Agent Manager: the run trace">
+
+7. **What each run cost:** on the same trace, the root span's *Attributes* carry the run's input and output tokens, model calls and cost in US dollars (`gen_ai.usage.*`); each model call's span shows its own tokens. The total is also on the [Insights](http://127.0.0.1:9090/insights) page as *Model cost* and *Tokens*. The AI gateway caps what the agent may spend per hour (`AGENT_BUDGET_USD` in `.env`).
+
+   <img src="docs/images/try-it/7-run-cost.jpg" width="720" alt="Agent Manager: the run cost on the trace">
+
+8. **Evaluators score each run:** [Agent Manager › Monitors](http://console.amp.localhost:8080/org/default/project/agentic-banking-platform/agents/card-offer-agent/environment/default/evaluation/monitor). The scores per run; the evaluators themselves are in the [evaluator catalog](http://console.amp.localhost:8080/org/default/evaluators).
+
+   <img src="docs/images/try-it/8-evaluations.jpg" width="720" alt="Agent Manager: evaluations">
+
+9. **Governance:** the agent's [identity](http://console.amp.localhost:8080/org/default/project/agentic-banking-platform/agents/card-offer-agent/agent-id), its [model and tools](http://console.amp.localhost:8080/org/default/project/agentic-banking-platform/agents/card-offer-agent/configure), and the AI gateway's [LLM provider](http://console.amp.localhost:8080/org/default/llm-providers) with its PII guardrail (*Demo Claude* › Guardrails).
+10. **The bank's context:** [Context Engine › Graph](https://localhost:3000/organizations/dev-org/context-engines/local-engine/graph) to search one customer in the knowledge graph, [Playground](https://localhost:3000/organizations/dev-org/context-engines/local-engine/playground) to ask in plain words or get facts with evidence, and the [engine's sources](https://localhost:3000/organizations/dev-org/context-engines/local-engine) (each department's data).
+
+   <img src="docs/images/try-it/9-context-engine-graph.jpg" width="720" alt="Context Engine: one customer in the knowledge graph">
+
+   <img src="docs/images/try-it/10-context-engine-playground.jpg" width="720" alt="Context Engine: facts with evidence">
+
+11. **The durable workflows:** [ICP › Workflows](https://localhost:3000/organizations/dev-org/projects/banking-demos/components/insight-workflows/workflows) lists the insights workflow and each customer's card upgrade workflow; open one to follow it step by step. [Human Tasks](https://localhost:3000/organizations/dev-org/projects/banking-demos/components/insight-workflows/human-tasks) shows the approvals. Every step is also in the [Temporal UI](http://127.0.0.1:8233).
+
+   <img src="docs/images/try-it/11-icp-insights-workflow.jpg" width="360" alt="ICP: the insights workflow">
+
 
 ## What Runs
 
@@ -126,7 +166,9 @@ agent-manager/            Agent deployment through Choreo Agent Manager (traces,
 
 ## Known Limitations
 
-- The department MCP servers accept unauthenticated requests within the Docker network. The Context Engine, however, validates the agent's token.
-- The agent's Agent Manager identity (OAuth2 client) is not yet used for its tool calls.
-- Each agent execution costs a few cents when using Claude Haiku. The execution cost is available in its trace and on the Insights page.
-- Restarting the `workflows` container clears the Insights case list. The workflow executions themselves remain durable in Temporal, but the list is maintained in memory.
+This is a demo, not a production deployment. It runs on your machine with no sign-in.
+
+- **No authentication on the demo pages and their API.** Approvals and customer replies take their role and user from the request, so anyone who can reach port 9090 can act as the card officer or as any customer. The staff pages also turn pseudonyms back into names (`/api/customers/names`) so people can follow the story. Keep `BASE_URI` on `127.0.0.1`, or open it only on a network you trust.
+- **The department MCP servers** accept unauthenticated requests inside the Docker network. The Context Engine checks the agent's token. The agent's Agent Manager identity (OAuth2 client) isn't used for its tool calls yet.
+- **Some state lives in the `workflows` service's memory:** the Insights case list, the campaign rows and the token map that turns pseudonyms back into customers. The workflows themselves are durable in Temporal, but after a restart of the `workflows` container, workflows still running can't resolve their customer tokens. Publish the promotion again after a restart.
+- **Hosted mode:** when Agent Manager hosts the agent, its gateway can close a request after about 30 seconds, while a promotion run takes about a minute. The default local mode calls the agent directly and isn't affected.

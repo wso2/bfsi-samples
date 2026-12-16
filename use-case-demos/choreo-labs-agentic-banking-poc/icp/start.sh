@@ -11,6 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 say() { printf '\033[0;34m[icp]\033[0m %s\n' "$*"; }
 STATE="$(pwd)/icp/state"
+mkdir -p "$STATE"
 REPO=https://github.com/wso2/integration-control-plane.git
 REF="${ICP_CONSOLE_REF:-edb35686b2ebdb5312eb9c9e3b11ef88e389f451}"   # branch context-engine-ui, tested with this POC
 CONSOLE="${ICP_CONSOLE_DIR:-$(pwd)/icp/console}/ipaas"

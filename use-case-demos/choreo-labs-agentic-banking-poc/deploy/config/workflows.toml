@@ -30,6 +30,7 @@ dataApiUrl = "http://data-api:8097"
 
 [choreolabs.insight_workflows.card_upgrade]
 customerReplyWaitSeconds = 86400    # 1 day (stands in for 7 days)
+officerApprovalWaitSeconds = 86400  # 1 day for the Card Centre to decide, then the request expires
 purchaseCheckIntervalSeconds = 15   # stands in for 1 day
 purchaseCheckAttempts = 12          # stands in for ~2 weeks
 

@@ -2,12 +2,15 @@
 // The workflow lives in the root module (so Choreo Integrator shows it) and reads these through the getters.
 
 configurable int customerReplyWaitSeconds = 180;
+# How long the Card Centre has to approve an accepted offer before the request expires.
+configurable int officerApprovalWaitSeconds = 86400;
 configurable int purchaseCheckIntervalSeconds = 15;
 configurable int purchaseCheckAttempts = 12;
 # Below this confidence the agent's finding is not acted on.
 configurable decimal minAgentConfidence = 0.6;
 
 public isolated function replyWaitSeconds() returns int => customerReplyWaitSeconds;
+public isolated function approvalWaitSeconds() returns int => officerApprovalWaitSeconds;
 public isolated function purchaseCheckInterval() returns int => purchaseCheckIntervalSeconds;
 public isolated function purchaseCheckLimit() returns int => purchaseCheckAttempts;
 isolated function minConfidence() returns decimal => minAgentConfidence;

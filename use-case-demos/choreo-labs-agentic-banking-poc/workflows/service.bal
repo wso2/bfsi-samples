@@ -4,7 +4,7 @@
 //   GET  /                         → demo UI (control panel, customer's phone, officer console, case timeline)
 //   GET  /api/control/sample-promo → the offer the demo introduces (FreshLane, 20% on Saturdays, Platinum)
 //   POST /api/control/publish-promo → publish an offer to the bank, then start the promotion campaign
-//                                    (promotion_campaign_workflow.bal) for it
+//                                    (promotion_insights_workflow.bal) for it
 //   GET  /api/campaigns            → campaigns with the agent's verdict per customer
 //   GET  /api/cases                → all cases
 //   GET  /api/cases/{id}/timeline  → audit timeline of one case
@@ -34,11 +34,6 @@ final http:Client management = check new (managementUrl);
 
 type StartRequest record {|
     string customerId;
-|};
-
-type InsightRunRequest record {|
-    string? eventId = ();
-    string? question = ();
 |};
 
 type CompleteRequest record {|
@@ -164,8 +159,18 @@ service / on new http:Listener(servicePort) {
     resource function get api/customers/[string customerId]/inbox() returns json|error {
         bank:Card card = check bank:getCard(customerId);
         bank:Notification[] notes = check bank:getNotifications(customerId);
-        json tasks = check pendingTasks("CUSTOMER", customerId);
-        return {card: card.toJson(), notifications: notes.toJson(), tasks: tasks};
+        // Only this customer's open offers (the task list itself holds every customer's).
+        json all = check pendingTasks("CUSTOMER", customerId);
+        json[] tasks = [];
+        if all is json[] {
+            foreach json t in all {
+                json|error owner = t.taskInput.customerId;
+                if owner is string && owner == customerId {
+                    tasks.push(t);
+                }
+            }
+        }
+        return {card: card.toJson(), notifications: notes.toJson(), tasks};
     }
 
     // ---------- Customer names, for the staff dashboards ----------
@@ -234,8 +239,6 @@ service / on new http:Listener(servicePort) {
     // GET  /api/events                the bank events detected now (each with the insight made from it, if any)
     // GET  /api/insights              every insight run, newest first (saved ones are the insights list)
     // GET  /api/insights/{id}         one run
-    // POST /api/insights/run          {eventId} or {question}: the agent investigates (insight_workflow.bal)
-    // POST /api/insights/{id}/save    keep an answered question as an insight
     resource function get api/events() returns json|error {
         return insight_runs:bankEvents();
     }
@@ -254,23 +257,6 @@ service / on new http:Listener(servicePort) {
     resource function get api/insights/[string insightId]() returns insight_runs:InsightRun|http:NotFound {
         insight_runs:InsightRun? r = insight_runs:getRun(insightId);
         return r is () ? http:NOT_FOUND : r;
-    }
-
-    resource function post api/insights/run(InsightRunRequest req) returns insight_runs:InsightRun|error {
-        string question = (req.question ?: "").trim();
-        json event = ();
-        if req.eventId is string {
-            event = check insight_runs:findEvent(<string>req.eventId);
-        } else if question == "" {
-            return error("Give a bank event (eventId) or a question.");
-        }
-        insight_runs:InsightRun run = insight_runs:newRun(event, question == "" ? () : question);
-        _ = start runInsight(run.insightId);   // the Card offer agent's run, in the background (no durable workflow in this demo)
-        return run;
-    }
-
-    resource function post api/insights/[string insightId]/save() returns insight_runs:InsightRun|error {
-        return insight_runs:saveRun(insightId);
     }
 
     // Reset the demo: undo everything it created or changed, and leave the source data as it is. Running
@@ -330,10 +316,3 @@ type DataModeRequest record {|
     string mode;
 |};
 
-// The Card offer agent's run for POST /api/insights/run, outside a durable workflow (insight_workflow.bal is parked).
-function runInsight(string insightId) {
-    boolean|error r = insight_runs:runInsightAgent(insightId);
-    if r is error {
-        log:printError("insight run failed", insightId = insightId, 'error = r);
-    }
-}

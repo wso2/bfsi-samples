@@ -6,8 +6,8 @@ import ballerina/http;
 
 configurable string bankUrl = "http://localhost:8081";
 
-# Phase B: the bank APIs sit behind Choreo API Platform and need an OAuth2 token from
-# Choreo Identity Platform (client credentials). Leave bankTokenUrl empty to call without a token (Phase A).
+# Optional: when the bank APIs sit behind an API gateway that needs an OAuth2 token (client credentials), set
+# bankTokenUrl and the client. Empty = call the bank without a token (this POC).
 configurable string bankTokenUrl = "";
 configurable string bankClientId = "";
 configurable string bankClientSecret = "";
@@ -72,8 +72,10 @@ public isolated function checkUpgradeEligibility(string customerId, string targe
 }
 
 # Upgrades the card's tier, or with a different targetNetwork, issues a new card on that network.
-public isolated function upgradeCard(string customerId, string targetTier, string? targetNetwork = ()) returns Card|error {
-    Card c = check bank->post(string `/cards/${customerId}/upgrade`, {targetTier, targetNetwork});
+# idempotencyKey: the same key on a retry returns the first result instead of changing the card again.
+public isolated function upgradeCard(string customerId, string targetTier, string? targetNetwork = (),
+        string? idempotencyKey = ()) returns Card|error {
+    Card c = check bank->post(string `/cards/${customerId}/upgrade`, {targetTier, targetNetwork, idempotencyKey});
     return c;
 }
 

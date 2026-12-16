@@ -1,6 +1,6 @@
 // card_upgrade: activities (each one durable and replay-safe).
 //
-// Campaign (promotion_campaign_workflow.bal):  runInsightsAgent (the one card offer agent, then code checks)
+// Campaign (promotion_insights_workflow.bal):  runInsightsAgent (the one card offer agent, then code checks)
 // Case (card_upgrade_workflow.bal):             upgradeCard → checkQualifyingPurchase → closeCardCase
 
 import ballerina/time;
@@ -37,6 +37,14 @@ public function runInsightsAgent(string campaignId, string promoId) returns Camp
 public function campaignStopped(string campaignId, string reason) returns boolean|error {
     failCampaignRun(campaignId, reason);
     cases:audit(campaignId, "CODE", "Campaign stopped", string `The agent's answer could not be used: ${reason}`);
+    return true;
+}
+
+# Records that one customer's case couldn't be opened; the campaign carries on with the others.
+@workflow:Activity
+public function caseNotOpened(string campaignId, string customerId, string customerToken, string reason) returns boolean|error {
+    setCampaignAction(campaignId, customerId, "Case not opened", ());
+    cases:audit(campaignId, "WORKFLOW", "Case not opened", string `${customerToken}: ${reason}`);
     return true;
 }
 
@@ -365,15 +373,16 @@ function verifyGapDecision(string caseId, CardProfile card, Habit[] habits, Prom
     // Numbers always from code
     SavingEstimate s = estimatePromoSaving(habit.typicalBill, promo.discountPct ?: 0d,
         promo.maxDiscountPerBill ?: 0d, promo.minSpend ?: 0d, 4);
-    if expected == "SWITCH" {
-        // A switch offers a different card than the one they hold: the wording comes from code, not the model.
-        decision.customerMessage = string `you shop at ${promo.merchant} most ${habit.usualDay}s. This month's offer saves up to ${util:lkr(s.perVisit)} a visit, but it's only for ${decision.requiredCard ?: "another card"} holders. You're pre-approved for one, with no annual fee in the first year.`;
-    } else if decision.monthlySaving != s.perMonth {
+    if decision.monthlySaving != s.perMonth {
         cases:audit(caseId, "CODE", "Guardrail", who + string `Saving recalculated by code: ${util:lkr(s.perMonth)} a month (${s.basis}).`);
-        decision.customerMessage = expected == "GAP"
+    }
+    // What the customer reads always comes from code, never from the model: the agent reads data that could carry
+    // injected text, and its own wording is kept only in the audit trail.
+    decision.customerMessage = expected == "SWITCH"
+        ? string `you shop at ${promo.merchant} most ${habit.usualDay}s. This month's offer saves up to ${util:lkr(s.perVisit)} a visit, but it's only for ${decision.requiredCard ?: "another card"} holders. You're pre-approved for one, with no annual fee in the first year.`
+        : expected == "GAP"
             ? string `you shop at ${promo.merchant} most ${habit.usualDay}s. This month's offer saves up to ${util:lkr(s.perVisit)} a visit, but it needs a ${decision.requiredCard ?: "higher-tier card"}. You're pre-approved for a free upgrade.`
             : string `you shop at ${promo.merchant} most ${habit.usualDay}s. Pay with your card there this month and save up to ${util:lkr(s.perVisit)} a visit.`;
-    }
     decision.perVisitSaving = s.perVisit;
     decision.monthlySaving = s.perMonth;
     return decision;
@@ -382,14 +391,13 @@ function verifyGapDecision(string caseId, CardProfile card, Habit[] habits, Prom
 // ---------- Act ----------
 
 @workflow:Activity
-public function upgradeCard(string caseId, string customerId, string requiredCard) returns UpgradeResult|error {
+public function upgradeCard(string caseId, string customerId, string requiredCard, boolean switching) returns UpgradeResult|error {
     string tier = tierFromCardName(requiredCard);
-    bank:Card before = check bank:getCard(customerId);
-    string? network = networkFromCardName(requiredCard);
-    boolean switching = network is string && network != before.network;
-    bank:Card card = check bank:upgradeCard(customerId, tier, switching ? network : ());
+    // The case ID is the idempotency key: if the bank applied the change but the response was lost, the retry gets
+    // the same card back instead of a second change.
+    bank:Card card = check bank:upgradeCard(customerId, tier, switching ? networkFromCardName(requiredCard) : (), caseId);
     if switching {
-        cases:audit(caseId, "SYSTEM", "New card issued", string `Card system issued a ${card.network} ${card.tier} (${card.maskedPan}) to replace the ${before.network} ${before.tier}.`);
+        cases:audit(caseId, "SYSTEM", "New card issued", string `Card system issued a ${card.network} ${card.tier} (${card.maskedPan}) to replace the customer's previous card.`);
     } else {
         cases:audit(caseId, "SYSTEM", "Card upgraded", string `Card system upgraded the card to ${card.network} ${card.tier}.`);
     }

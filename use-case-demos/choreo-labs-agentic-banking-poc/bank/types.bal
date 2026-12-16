@@ -52,6 +52,8 @@ public type UpgradeRequest record {|
     string targetTier;
     # Set to switch networks (e.g. a Orbit holder gets a Nova): a new card replaces the old one.
     string? targetNetwork = ();
+    # The same key on a retry returns the card from the first request, so a lost response never upgrades twice.
+    string? idempotencyKey = ();
 |};
 
 // ---------- Promotions ----------

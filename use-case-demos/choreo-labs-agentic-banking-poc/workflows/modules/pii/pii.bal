@@ -3,30 +3,42 @@
 // tokens back into real IDs only when they call a bank system, and the customer's
 // name is added to messages by code, never by the model.
 
-import ballerina/uuid;
+import ballerina/crypto;
 import insight_workflows.util;
+
+# Keys the tokens: the same value always gets the same token (so case IDs stay the same across restarts), and
+# without the key a token can't be worked back to its value.
+configurable string tokenKey = "demo-token-key-change-me";
 
 // One map for both directions ("t:<token>" → value, "v:<kind:value>" → token),
 // because an isolated lock may touch only one restricted variable.
 isolated map<string> tokenStore = {};
 
-# Returns a stable token for a sensitive value, e.g. tokenize("CUST", "C-1042") → "CUST-1A2B3C".
+# Returns a stable token for a sensitive value, e.g. tokenize("CUST", "C-1042") → "CUST-1A2B3C4D".
 #
 # + kind - token prefix (CUST, CARD, TXN, NIC, NAME, PHONE, PAYEE …)
 # + value - the real value
 # + return - the token
 public isolated function tokenize(string kind, string value) returns string {
     string key = "v:" + kind + ":" + value;
-    string candidate = kind + "-" + uuid:createType4AsString().substring(0, 6).toUpperAscii();
+    string digest = (checkpanic crypto:hmacSha256((kind + ":" + value).toBytes(), tokenKey.toBytes())).toBase16().toUpperAscii();
     lock {
         string? existing = tokenStore[key];
         if existing is string {
             return existing;
         }
+        // 8 hex characters (32 bits); on the rare collision with another value, a longer token instead of
+        // overwriting the other value's mapping.
+        int len = 8;
+        string candidate = kind + "-" + digest.substring(0, len);
+        while tokenStore["t:" + candidate] is string && tokenStore["t:" + candidate] != value && len < digest.length() {
+            len += 4;
+            candidate = kind + "-" + digest.substring(0, len);
+        }
         tokenStore["t:" + candidate] = value;
         tokenStore[key] = candidate;
+        return candidate;
     }
-    return candidate;
 }
 
 # Turns a token back into the real value. Only tools and activities call this.

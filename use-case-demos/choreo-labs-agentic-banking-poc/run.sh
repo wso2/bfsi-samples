@@ -2,6 +2,7 @@
 # Starts the whole POC with Docker and prints where to go.   ./run.sh
 set -euo pipefail
 cd "$(dirname "$0")"
+mkdir -p agent-manager/state icp/state   # local state, never committed
 say() { printf '\033[0;34m[poc]\033[0m %s\n' "$*"; }
 die() { printf '\033[0;31m[poc] %s\033[0m\n' "$*" >&2; exit 1; }
 
@@ -31,10 +32,13 @@ esac
 # Every docker compose command (stop, reset, logs) binds the ports the same way.
 grep -q '^BIND_ADDR=' .env && sed -i.bak "s/^BIND_ADDR=.*/BIND_ADDR=$bind/" .env && rm -f .env.bak || printf 'BIND_ADDR=%s\n' "$bind" >> .env
 
-say "Starting Choreo Agent Manager (installs it the first time: 15-20 minutes)"
-./agent-manager/install.sh
+# Agent Manager installs in the background while the POC builds and the Context Engine indexes: nothing in the POC
+# needs it until setup.sh, which then restarts the agent and the workflows with its settings.
+say "Starting Choreo Agent Manager in the background (installs it the first time: 15-20 minutes; log: agent-manager/state/install.log)"
+./agent-manager/install.sh > agent-manager/state/install.log 2>&1 &
+amp_pid=$!
 
-say "Building and starting (the first build takes 10-15 minutes)"
+say "Building and starting (the first build takes 5-15 minutes)"
 docker compose up -d --build
 
 say "Waiting for the bank's web pages"
@@ -44,16 +48,28 @@ curl -sf -o /dev/null http://127.0.0.1:9090/ || die "The workflows didn't come u
 say "Connecting the bank's data sources to the Context Engine"
 for i in $(seq 1 120); do docker compose exec -T engine-sync test -f /state/ready 2>/dev/null && break; sleep 5; done
 
-say "Registering the Card Offer Agent with Agent Manager (gateway, guardrail, traces, evaluations)"
-./agent-manager/setup.sh
-
 say "Starting the ICP console (Workflows, Human Tasks, Context Engine)"
 ./icp/start.sh
 
 # The engine indexes in the background; a promotion published before the queue is empty waits behind it.
 pending() { docker compose exec -T engine-db psql -U context_engine -d context_engine_control -tAc \
   "select count(*) from jobs where state in ('accepted','queued','running','retry_wait')" 2>/dev/null | tr -d '[:space:]'; }
-say "Waiting for the Context Engine to index the bank's data (first run: 30-40 minutes)"
+# Agent Manager's latest step from its install log (colours stripped).
+amp_step() { sed 's/\x1b\[[0-9;]*m//g' agent-manager/state/install.log 2>/dev/null | grep -E '✓|ℹ|Installing|Waiting|Pulled' | tail -1 | cut -c1-90; }
+
+say "Waiting for Agent Manager to finish installing (status every 30 s)"
+while kill -0 "$amp_pid" 2>/dev/null; do
+  n=$(pending)
+  case "$n" in 0) idx="indexed" ;; "") idx="starting" ;; *) idx="$n jobs left" ;; esac
+  printf '    Agent Manager: %s  ·  Context Engine: %s\n' "$(amp_step)" "$idx"
+  for _ in $(seq 1 30); do kill -0 "$amp_pid" 2>/dev/null || break; sleep 1; done
+done
+wait "$amp_pid" || { tail -20 agent-manager/state/install.log >&2; die "Agent Manager didn't install. Full log: agent-manager/state/install.log"; }
+
+say "Registering the Card Offer Agent with Agent Manager (gateway, guardrail, traces, evaluations)"
+./agent-manager/setup.sh
+
+say "Waiting for the Context Engine to index the bank's data (first run: a few minutes)"
 idle=0
 for i in $(seq 1 720); do                       # up to an hour
   n=$(pending); [ -z "$n" ] && n="?"

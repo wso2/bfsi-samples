@@ -21,8 +21,8 @@ ${payload.toJsonString()}`, sessionId);
             json result = check toJsonAnswer(answer);
             return result;
         } on fail error err {
-            // handle error
-            return error("unhandled error", err);
+            // The caller (the workflow) sees and logs the real cause.
+            return error(string `Card Offer Agent failed: ${err.message()}`, err);
         }
     }
 }

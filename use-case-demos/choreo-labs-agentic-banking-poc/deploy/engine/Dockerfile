@@ -3,5 +3,5 @@
 FROM engine-base
 USER root
 COPY --from=ghcr.io/astral-sh/uv:0.9.26 /uv /usr/local/bin/uv
-RUN uv pip install --python /app/.venv/bin/python --no-cache fastembed && rm /usr/local/bin/uv
+RUN UV_HTTP_TIMEOUT=300 UV_HTTP_RETRIES=10 uv pip install --python /app/.venv/bin/python --no-cache fastembed && rm /usr/local/bin/uv
 USER 65534:65534

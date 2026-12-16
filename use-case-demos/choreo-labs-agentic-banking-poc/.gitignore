@@ -12,12 +12,12 @@ __pycache__/
 Config.toml
 local/
 agent-manager/state/*
-!agent-manager/state/.keep
 
 # OS and editor files
 .DS_Store
 .idea/
 .vscode/
 icp/state/*
-!icp/state/.keep
 icp/console/
+# Machine-specific ICP runtime identity
+workflows/.icp_runtime_id

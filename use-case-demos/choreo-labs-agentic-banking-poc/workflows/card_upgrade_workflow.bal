@@ -1,12 +1,13 @@
 // The card-upgrade case (root module, so Choreo Integrator shows it as a diagram).
-// One case per customer the promotion fits, opened by the promotion campaign
-// (promotion_campaign_workflow.bal) with the agent's verdict already checked by code.
+// One case per customer the promotion fits, opened by the promotion insights workflow
+// (promotion_insights_workflow.bal) with the agent's verdict already checked by code.
 //
 //  decision   → "Card already gets the offer?"
 //                 Yes → reminder to use the card, done
 //                 No  → 1 offer the free upgrade (GAP) or the matching card on the offer's network (SWITCH)
 //                         (WAIT for the customer, up to 7 days)
-//                       → 2 the Card Centre approves (WAIT for the card officer, on the Card Centre dashboard)
+//                       → 2 the Card Centre approves (WAIT for the card officer, on the Card Centre dashboard;
+//                            the request expires if nobody decides in time)
 //                       → 3 upgrade the card, or issue the new card → 4 WAIT for the next qualifying purchase
 //                       → 5 confirm the saving
 //  every exit → remember the outcome; the agent sees it in the next campaign for this customer
@@ -48,8 +49,8 @@ function cardUpgradeWorkflow(workflow:Context ctx, card_upgrade:CardUpgradeInput
     boolean _ = check ctx->callActivity(steps:auditStep, {"caseId": caseId, "actor": "WORKFLOW", "step": "Waiting for the customer",
         "summary": string `${switching ? "New-card" : "Upgrade"} offer is in the customer's app. Waiting up to ${card_upgrade:replyWaitSeconds()}s (stands in for 7 days). This wait survives restarts.`}, retryPolicy = SAFE_RETRY);
 
-    // Typed human task: the reply must match card_upgrade:CardOfferReply. On timeout the call fails
-    // with workflow:HumanTaskTimeoutError, which lands in the on-fail block.
+    // Typed human task: the reply must match card_upgrade:CardOfferReply. Only a timeout means "no reply"
+    // (workflow:HumanTaskTimeoutError); any other failure fails the case instead of being hidden as one.
     card_upgrade:CardOfferReply? reply = ();
     do {
         card_upgrade:CardOfferReply answer = check ctx->awaitHumanTask("cardUpgradeOffer",
@@ -69,7 +70,10 @@ function cardUpgradeWorkflow(workflow:Context ctx, card_upgrade:CardUpgradeInput
             description = decision.customerMessage,
             timeout = {seconds: <decimal>card_upgrade:replyWaitSeconds()});
         reply = answer;
-    } on fail {
+    } on fail error e {
+        if !(e is workflow:HumanTaskTimeoutError) {
+            return e;
+        }
         reply = ();
     }
 
@@ -98,7 +102,7 @@ function cardUpgradeWorkflow(workflow:Context ctx, card_upgrade:CardUpgradeInput
         retryPolicy = SAFE_RETRY);
     boolean _ = check ctx->callActivity(steps:auditStep, {"caseId": caseId, "actor": "WORKFLOW", "step": "Waiting for the Card Centre",
         "summary": string `${switching ? "New-card" : "Upgrade"} request is in the Card Centre's approval queue.`}, retryPolicy = SAFE_RETRY);
-    card_upgrade:CardApproval approval = check ctx->awaitHumanTask("cardUpgradeApproval",
+    card_upgrade:CardApproval|workflow:HumanTaskError decided = ctx->awaitHumanTask("cardUpgradeApproval",
         {
             caseId: caseId,
             campaignId: input.campaignId,
@@ -119,7 +123,19 @@ function cardUpgradeWorkflow(workflow:Context ctx, card_upgrade:CardUpgradeInput
         },
         userRoles = "CARD_OFFICER",
         title = switching ? string `Approve a new ${requiredCard} card` : string `Approve an upgrade to ${requiredCard}`,
-        description = decision.reasoning);
+        description = decision.reasoning,
+        timeout = {seconds: <decimal>card_upgrade:approvalWaitSeconds()});
+    if decided is workflow:HumanTaskTimeoutError {
+        // Nobody decided in time: the request expires, the customer is told, and nothing changes.
+        boolean _ = check ctx->callActivity(steps:notifyCustomer, {"caseId": caseId, "customerId": customerId,
+            "title": "About your card request",
+            "message": string `we couldn't complete your ${requiredCard} request in time. Your current card stays as it is; you'll get the offer again next time it fits.`},
+            retryPolicy = SAFE_RETRY);
+        boolean _ = check ctx->callActivity(card_upgrade:closeCardCase, {"caseId": caseId, "customerId": customerId, "decision": decision,
+            "outcome": "APPROVAL_EXPIRED", "summary": "The Card Centre didn't decide in time. The request expired; nothing changed."}, retryPolicy = SAFE_RETRY);
+        return "APPROVAL_EXPIRED";
+    }
+    card_upgrade:CardApproval approval = check decided;
     boolean _ = check ctx->callActivity(steps:auditStep, {"caseId": caseId, "actor": "STAFF",
         "step": approval.approve ? "Card Centre approved" : "Card Centre declined",
         "summary": (approval.approve ? "Approved by the card officer." : "Declined by the card officer.")
@@ -136,7 +152,7 @@ function cardUpgradeWorkflow(workflow:Context ctx, card_upgrade:CardUpgradeInput
 
     // 3. Upgrade the card, or issue the new card on the offer's network
     card_upgrade:UpgradeResult upgraded = check ctx->callActivity(card_upgrade:upgradeCard,
-        {"caseId": caseId, "customerId": customerId, "requiredCard": requiredCard}, retryPolicy = UPGRADE_RETRY);
+        {"caseId": caseId, "customerId": customerId, "requiredCard": requiredCard, "switching": switching}, retryPolicy = UPGRADE_RETRY);
     boolean _ = check ctx->callActivity(steps:notifyCustomer, {"caseId": caseId, "customerId": customerId,
         "title": switching ? string `Your ${requiredCard} is ready` : "Your card is upgraded",
         "message": switching

@@ -11,12 +11,14 @@ configurable int port = 8081;
 //   the card agent → only the data platform (db.bal): a read-only SQL view of the bank's ecosystem,
 //       masked tables, pseudonyms only:   GET /data/catalog   POST /data/query {sql}
 //   marketing (demo UI, through the workflow service) → POST /promotions/notices (publish an offer)
-// Phase B: API Platform puts /data/* behind the data:query scope and everything else behind the
-// workflow's scopes, so the agent's token can't reach the operational APIs or change a card.
+// Behind an API gateway, /data/* would sit behind a data:query scope and everything else behind the
+// workflow's scopes, so the agent's token couldn't reach the operational APIs or change a card.
 
 // In-memory state. Reset with POST /admin/reset.
 map<Customer> customers = seedCustomers();
 map<Card> cards = seedCards();
+# Upgrades already applied, by idempotency key: a retried request gets the same card back instead of a second change.
+map<Card> upgradesByKey = {};
 map<CardTxn[]> cardTxns = seedCardTxns();
 map<Notification[]> notifications = {};
 map<AccountTxn[]> accountTxns = seedAccountTxns();
@@ -183,6 +185,13 @@ service / on new http:Listener(port) {
     }
 
     resource function post cards/[string customerId]/upgrade(UpgradeRequest req) returns Card|http:NotFound {
+        string? key = req.idempotencyKey;
+        if key is string {
+            Card? done = upgradesByKey[key];
+            if done is Card {
+                return done;
+            }
+        }
         Card? card = cards[customerId];
         if card is () {
             return notFound("customer", customerId);
@@ -198,11 +207,17 @@ service / on new http:Listener(port) {
             switched.network = target;
             switched.tier = req.targetTier.toUpperAscii();
             cards[customerId] = switched;
+            if key is string {
+                upgradesByKey[key] = switched;
+            }
             dbStale = true;
             log:printInfo(string `Card ${card.cardId} (${card.network}) replaced by ${switched.cardId} (${switched.network} ${switched.tier})`);
             return switched;
         }
         card.tier = req.targetTier.toUpperAscii();
+        if key is string {
+            upgradesByKey[key] = card.clone();
+        }
         dbStale = true;
         log:printInfo(string `Card ${card.cardId} upgraded to ${card.tier}`);
         return card;
@@ -323,6 +338,7 @@ service / on new http:Listener(port) {
     resource function post admin/reset() returns json {
         customers = seedCustomers();
         cards = seedCards();
+        upgradesByKey = {};
         cardTxns = seedCardTxns();
         notifications = {};
         accountTxns = seedAccountTxns();

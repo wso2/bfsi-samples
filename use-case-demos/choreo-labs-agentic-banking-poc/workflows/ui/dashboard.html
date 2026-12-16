@@ -289,22 +289,22 @@
   .running { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--brand); }
   .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--brand-soft); border-top-color: var(--brand); animation: spin .8s linear infinite; display: inline-block; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  /* The agent at work: its data sources light up in turn, a timer, and the results table taking shape. */
-  .screening { padding: 20px 22px 22px; }
-  .screening .sh { display: flex; align-items: center; gap: 10px; color: var(--agent); }
-  .screening .sh b { font-size: 15px; color: var(--ink); }
-  .screening .sh .el { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  .screening .srcs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
-  .screening .src { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
-    font-size: 12.5px; color: var(--muted); background: var(--panel); animation: src-glow 7.5s ease-in-out infinite; animation-delay: calc(var(--i) * 1.5s); }
-  .screening .src i { width: 8px; height: 8px; border-radius: 50%; background: var(--sc); }
-  @keyframes src-glow { 0%, 26%, 100% { border-color: var(--line); color: var(--muted); box-shadow: none; }
-    8%, 18% { border-color: var(--sc); color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sc) 16%, transparent); } }
-  .screening .sk-row { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
-  .screening .sk { height: 11px; border-radius: 6px; background: linear-gradient(90deg, var(--soft) 25%, var(--line) 50%, var(--soft) 75%);
-    background-size: 200% 100%; animation: sk-shimmer 1.6s linear infinite; }
-  @keyframes sk-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .screening .src, .screening .sk { animation: none; } }
+  /* The agent at work: one calm panel. Animations take their phase from the clock (a negative delay), so the page's
+     redraw every 2.5 s doesn't restart them. */
+  .screening { padding: 22px 24px; }
+  .screening .sh { display: flex; align-items: center; gap: 12px; }
+  .screening .sh .spinner { width: 18px; height: 18px; border-color: var(--agent-line); border-top-color: var(--agent); flex: none; }
+  .screening .sh b { font-size: 15.5px; color: var(--ink); }
+  .screening .sh .el { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .screening .bar { position: relative; height: 4px; margin: 18px 0 16px; border-radius: 4px; background: var(--agent-soft); overflow: hidden; }
+  .screening .bar::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; border-radius: 4px; background: var(--agent);
+    animation: scr-slide 2.4s ease-in-out infinite; animation-delay: var(--ph, 0s); }
+  @keyframes scr-slide { from { left: -30%; } to { left: 100%; } }
+  .screening .srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+  .screening .srcs > span:first-child { color: var(--faint); }
+  .screening .src { display: inline-flex; align-items: center; gap: 6px; }
+  .screening .src i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc); }
+  @media (prefers-reduced-motion: reduce) { .screening .bar::after { animation: none; left: 0; width: 100%; opacity: .35; } }
   .banner { display: flex; gap: 12px; align-items: center; background: var(--info-soft); border: 1px solid var(--info-line); border-radius: var(--r); padding: 11px 16px; margin-bottom: 4px; font-size: 13.5px; color: var(--ink-2); }
   .banner > svg { color: var(--brand); flex: none; }
   .failed { background: var(--bad-soft); border: 1px solid var(--bad-line); color: var(--bad); border-radius: var(--r); padding: 12px 16px; font-size: 13.5px; }
@@ -985,18 +985,6 @@
 </section>
 <section class="view askwrap" id="askBox" hidden>
   <div class="dash-h"><div><h2>Card offer agent</h2></div></div>
-  <!-- The ask bar is switched off for now: remove "hidden" from the form and the samples to bring it back. -->
-  <form class="askbar" id="askForm" hidden>
-    <svg width="20" height="20" style="color:var(--brand);flex:none"><use href="#i-spark"/></svg>
-    <input id="askText" autocomplete="off" placeholder="Ask the Card offer agent, e.g. Which customers pay another lender every month?">
-    <button class="btn primary" id="askGo">Ask</button>
-  </form>
-  <div class="asksamples" id="askSamples" hidden><span>Try:</span>
-    <button type="button" data-q="Which customers pay another lender every month, and could we refinance them?">Refinance candidates</button>
-    <button type="button" data-q="Which customers with a loan in arrears also hold savings or deposits with us?">Arrears with savings</button>
-    <button type="button" data-q="Who are our affluent customers with large balances but no fixed deposit?">Idle balances</button>
-    <button type="button" data-q="How many cardholders shopped at FreshLane Market on Saturdays in October 2026, and on which cards?">FreshLane Saturday shoppers</button>
-  </div>
 </section>
 <main class="view" id="main"></main>
 <div class="error" id="err" role="alert"></div>
@@ -1019,7 +1007,7 @@ const TEAM = (() => { const t = params.get("team") || (/\/cards\/?$/.test(locati
   return ["cards", "insights", "core", "lending"].includes(t) ? t : "marketing"; })();
 
 const OFFICER = { role: "CARD_OFFICER", userId: params.get("officer") || "card-officer-1" };
-const OUTCOMES = { DECLINED_BY_BANK: "Declined by the Card Centre", UPGRADED_AND_SAVED: "Saving confirmed", UPGRADED_NOT_YET_USED: "Upgraded, not used yet",
+const OUTCOMES = { DECLINED_BY_BANK: "Declined by the Card Centre", APPROVAL_EXPIRED: "Approval expired", UPGRADED_AND_SAVED: "Saving confirmed", UPGRADED_NOT_YET_USED: "Upgraded, not used yet",
   NOT_NOW: "Said not now", NO_REPLY: "No reply", REMINDED: "Reminder sent", PROMOTED: "Reminder sent", UPGRADED: "Card upgraded" };
 const ACTOR = { AGENT: "AI AGENT", CODE: "CODE CHECK", HUMAN: "CUSTOMER", STAFF: "CARD CENTRE", WORKFLOW: "WORKFLOW", SYSTEM: "BANK SYSTEM" };
 
@@ -1099,7 +1087,7 @@ function statusPill(r) {
   if (r.status === "NO_MATCH") return `<span class="pill">Nothing sent</span>`;
   if (!r.caseId) return `<span class="pill">Opening a case…</span>`;
   if (awaitingApproval(r.caseId)) return `<span class="pill warn">Awaiting approval</span>`;
-  if (out === "DECLINED_BY_BANK") return `<span class="pill">${esc(OUTCOMES[out])}</span>`;
+  if (out === "DECLINED_BY_BANK" || out === "APPROVAL_EXPIRED") return `<span class="pill">${esc(OUTCOMES[out])}</span>`;
   if (/^UPGRADED/.test(out)) return `<span class="pill ok">${esc(OUTCOMES[out])}</span>`;
   if (out === "NOT_NOW" || out === "NO_REPLY" || out === "REMINDED" || out === "PROMOTED") return `<span class="pill">${esc(OUTCOMES[out])}</span>`;
   if (!out) { const s = stageOf(r.caseId); if (s) return `<span class="pill ${s[1]}">${esc(s[0])}</span>`; }
@@ -1230,17 +1218,20 @@ document.body.dataset.team = TEAM;
 function runningHtml(startedAt) {
   const srcs = [["Context Engine", "var(--agent)"], ["Cards", "var(--dept-cards)"], ["Marketing", "var(--dept-marketing)"],
     ["Core banking", "var(--dept-core)"], ["Lending", "var(--dept-lending)"]];
-  const widths = [[70, 55, 40, 50], [55, 65, 45, 40], [80, 50, 40, 55], [60, 60, 50, 45]];
-  return `<div class="panel screening"><div class="sh">${icon("i-spark", 17)}<b>Screening cardholders</b><span class="el" data-since="${esc(startedAt || "")}"></span></div>
-    <div class="srcs">${srcs.map(([n, c], i) => `<span class="src" style="--sc:${c};--i:${i}"><i></i>${esc(n)}</span>`).join("")}</div>
-    ${widths.map(r => `<div class="sk-row">${r.map(w => `<span class="sk" style="width:${w}%"></span>`).join("")}</div>`).join("")}</div>`;
+  const ph = -(Date.now() % 2400) / 1000, spin = -(Date.now() % 800) / 1000;   // keep the phases across redraws
+  return `<div class="panel screening">
+    <div class="sh"><span class="spinner" style="animation-delay:${spin}s"></span><b>Screening every cardholder</b><span class="el" data-since="${esc(startedAt || "")}">${elapsed(startedAt)}</span></div>
+    <div class="bar" style="--ph:${ph}s"></div>
+    <div class="srcs"><span>Reading from</span>${srcs.map(([n, c]) => `<span class="src" style="--sc:${c}"><i></i>${esc(n)}</span>`).join("")}</div>
+  </div>`;
 }
 // The timer ticks on its own, so the page's 2.5 s refresh doesn't restart the animation.
-setInterval(() => document.querySelectorAll(".screening [data-since]").forEach(el => {
-  const t0 = Date.parse(el.dataset.since); if (!t0) return;
+function elapsed(since) {
+  const t0 = Date.parse(since || ""); if (!t0) return "";
   const s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
-  el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}), 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+setInterval(() => document.querySelectorAll(".screening [data-since]").forEach(el => { el.textContent = elapsed(el.dataset.since); }), 1000);
 
 // ---------- Card Centre: upgrade requests waiting for approval ----------
 const apOpen = new Set();
@@ -1874,8 +1865,7 @@ function eventCard(e, withActions = true) {
   if (withActions) {
     if (st === "RUNNING") act = `<span class="running"><span class="spinner" style="width:12px;height:12px"></span>Investigating…</span><button class="btn link" data-open="${esc(e.insightId)}">Watch</button>`;
     else if (st === "DONE") act = `<span class="pill ok">Insight ready</span><button class="btn link" data-open="${esc(e.insightId)}">View insight ${icon("i-arrow", 14)}</button>`;
-    else if (st === "FAILED") act = `<span class="pill">Run stopped</span><button class="btn ghost small" data-investigate="${esc(e.id)}">Try again</button>`;
-    else act = `<button class="btn ghost small" data-investigate="${esc(e.id)}">${icon("i-spark")}Investigate</button>`;
+    else if (st === "FAILED") act = `<span class="pill">Run stopped</span>`;
   }
   return `<div class="evcard" style="--sev:${SEV[e.severity] || SEV.info}">
     <div class="evh">${deptChip(e.department)}<span class="evdate">${esc(dateOf(e.occurredAt) || "now")}</span></div>
@@ -2098,7 +2088,7 @@ function signalRow(e) {
   const r = e.insightId ? runOf(e.insightId) : null, st = e.insightStatus || (r && r.status);
   const act = st === "RUNNING" ? `<span class="st"><span class="spinner" style="width:12px;height:12px"></span>Investigating</span>`
     : st === "DONE" ? `<button class="btn link" data-open="${esc(e.insightId)}" style="font-size:12.5px">View ${icon("i-chev", 13)}</button>`
-    : `<button class="btn ghost small" data-investigate="${esc(e.id)}">${icon("i-spark", 13)}${st === "FAILED" ? "Retry" : "Investigate"}</button>`;
+    : "";
   return `<div class="sig" style="--sev:${SEV[e.severity] || SEV.info}"><span class="sev"></span>
     <div><b>${esc(e.title)}</b>${e.customerRef ? `<span class="ref">${esc(e.customerRef)}</span>` : ""}<p>${esc(e.detail)}</p>
       <div class="sm">${deptChip(e.department)}<span>${esc(dateOf(e.occurredAt) || "Now")}</span></div></div>
@@ -2352,27 +2342,8 @@ async function refreshInsights() {
 
 if (["insights", "core", "lending"].includes(TEAM)) {
   if (TEAM === "insights") $("askBox").hidden = false;
-  if (TEAM === "insights") $("askForm").onsubmit = async e => {
-    e.preventDefault();
-    const q = $("askText").value.trim(); if (!q || askBusy) return;
-    askBusy = true; $("askGo").disabled = true; $("err").textContent = "";
-    try { const r = await api("/api/insights/run", { method: "POST", body: JSON.stringify({ question: q }) }); askRun = r.insightId; runs = [r, ...runs]; $("askText").value = ""; }
-    catch (err) { $("err").textContent = "Couldn't ask the agent: " + err.message; }
-    askBusy = false; $("askGo").disabled = false; render(); refresh();
-  };
-  if (TEAM === "insights") $("askSamples").onclick = e => { const b = e.target.closest("[data-q]"); if (b) { $("askText").value = b.dataset.q; $("askText").focus(); } };
   document.addEventListener("click", async e => {
     const f = e.target.closest("[data-evf]"); if (f) { evFilter = f.dataset.evf; render(); return; }
-    const inv = e.target.closest("[data-investigate]");
-    if (inv) {
-      inv.disabled = true;
-      try { const r = await api("/api/insights/run", { method: "POST", body: JSON.stringify({ eventId: inv.dataset.investigate }) }); runs = [r, ...runs];
-        const ev = bankEvents.find(x => x.id === inv.dataset.investigate); if (ev) { ev.insightId = r.insightId; ev.insightStatus = "RUNNING"; } }
-      catch (err) { $("err").textContent = "Couldn't start the investigation: " + err.message; }
-      render(); refresh(); return;
-    }
-    const sv = e.target.closest("[data-save]");
-    if (sv) { try { await api(`/api/insights/${encodeURIComponent(sv.dataset.save)}/save`, { method: "POST", body: "{}" }); } catch (err) { $("err").textContent = err.message; } refresh(); return; }
     if (e.target.closest("[data-ask-close]")) { askRun = ""; render(); return; }
     const op = e.target.closest("[data-open]"); if (op) { openId = op.dataset.open; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   });

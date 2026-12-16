@@ -327,7 +327,7 @@ RESET ROLE;
 \connect cards_curated
 GRANT CONNECT ON DATABASE cards_curated TO context_engine_ro;
 GRANT USAGE ON SCHEMA public TO context_engine_ro;
--- The graph gets a recent slice of the purchases (card_purchase: November, about 600 rows), kept in step with
+-- The graph gets a recent slice of the purchases (card_purchase: from 15 November, about 220 rows), kept in step with
 -- card_transaction by a trigger; the full history stays with the Cards MCP server. Indexing every posting would take
 -- hours on first start.
 CREATE TABLE card_purchase (LIKE card_transaction INCLUDING DEFAULTS INCLUDING CONSTRAINTS);
@@ -335,7 +335,7 @@ ALTER TABLE card_purchase ADD PRIMARY KEY (txn_id);
 ALTER TABLE card_purchase OWNER TO curation_writer;
 CREATE FUNCTION copy_recent_purchase() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-  IF NEW.posted_date >= DATE '2026-11-01' THEN
+  IF NEW.posted_date >= DATE '2026-11-15' THEN
     INSERT INTO card_purchase SELECT NEW.* ON CONFLICT (txn_id) DO UPDATE SET
       amount_lkr = EXCLUDED.amount_lkr, merchant_id = EXCLUDED.merchant_id, is_visit = EXCLUDED.is_visit,
       updated_at = EXCLUDED.updated_at;

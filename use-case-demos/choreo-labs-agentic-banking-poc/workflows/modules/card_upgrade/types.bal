@@ -110,7 +110,7 @@ public type PastOffer record {|
     string? promoId;
     string? merchant;
     string? requiredCard;
-    string outcome;            // PROMOTED | NO_REPLY | NOT_NOW | DECLINED_BY_BANK | UPGRADED | UPGRADED_AND_SAVED | UPGRADED_NOT_YET_USED
+    string outcome;            // PROMOTED | NO_REPLY | NOT_NOW | DECLINED_BY_BANK | APPROVAL_EXPIRED | UPGRADED | UPGRADED_AND_SAVED | UPGRADED_NOT_YET_USED
     string closedAt;
 |};
 

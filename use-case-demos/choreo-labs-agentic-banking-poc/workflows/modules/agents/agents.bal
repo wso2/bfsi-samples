@@ -1,8 +1,5 @@
-// agents: the workflow's client for the AI agents in Choreo Agent Manager. The demo uses ONE agent,
-// card_offer_agent (the card offer agent); merchant_reader and offer_reader stay available but the demo
-// no longer calls them
-// (Phase A: local, self-hosted · Phase B: Choreo Agent Platform). See ../../agents/.
-// Only masked data is sent: callers mask before calling these functions.
+// agents: the workflow's client for the Card Offer Agent (built in Choreo Agent Builder, registered in Choreo Agent
+// Manager). Only masked data is sent: callers mask before calling these functions.
 
 import ballerina/http;
 import ballerina/lang.runtime;
@@ -10,24 +7,17 @@ import ballerina/log;
 import ballerina/random;
 import ballerina/time;
 
-configurable string merchantReaderUrl = "http://localhost:8291";
-configurable string offerReaderUrl = "http://localhost:8292";
 configurable string cardOfferAgentUrl = "http://localhost:8293";
-# The path of the agent's campaign endpoint under cardOfferAgentUrl: "/campaign" for card_offer_agent, "" when the URL
-# already ends at the endpoint (the Agent Builder agent's POST /promotion-insight).
+# The path of the agent's campaign endpoint under cardOfferAgentUrl: "" when the URL already ends at the endpoint
+# (the Agent Builder agent's POST /promotion-insight).
 configurable string cardOfferAgentPath = "/campaign";
-# Bearer token for the agent endpoints, if Agent Manager / the Agent Platform requires one. Empty = none.
+# Bearer token for the agent endpoint, if Agent Manager requires one. Empty = none.
 configurable string agentsBearerToken = "";
-# Per-agent API keys issued by Agent Manager for its gateway (sent as x-api-key). Empty = none.
-configurable string merchantReaderApiKey = "";
-configurable string offerReaderApiKey = "";
+# The agent's API key issued by Agent Manager for its gateway (sent as x-api-key). Empty = none.
 configurable string cardOfferAgentApiKey = "";
 
-// A fresh connection per call: agent calls are long and infrequent, and a pooled connection the agent
-// has already closed fails the next call ("Remote host closed the connection before initiating inbound response").
-final http:Client merchantReader = check new (merchantReaderUrl, timeout = 120, http1Settings = {keepAlive: http:KEEPALIVE_NEVER});
-final http:Client offerReader = check new (offerReaderUrl, timeout = 120, http1Settings = {keepAlive: http:KEEPALIVE_NEVER});
-// One agent run reads the offer, searches and decides for every customer it found: allow it time.
+// One agent run reads the offer, searches and decides for every customer it found: allow it time. A fresh
+// connection per call: calls are long and infrequent, and a pooled connection the agent already closed would fail.
 final http:Client cardOfferAgent = check new (cardOfferAgentUrl, timeout = 300, http1Settings = {keepAlive: http:KEEPALIVE_NEVER});
 
 function authHeaders(string apiKey) returns map<string> {
@@ -39,23 +29,6 @@ function authHeaders(string apiKey) returns map<string> {
         headers["x-api-key"] = apiKey;
     }
     return headers;
-}
-
-# Canonical form of a messy merchant string.
-public type MerchantMapping record {|
-    string merchantRaw;
-    string merchant;
-    string category;
-    string? city;
-|};
-
-# merchant_reader: messy card-statement strings → canonical merchants.
-public function normalizeMerchants(string[] raws) returns MerchantMapping[]|error {
-    if raws.length() == 0 {
-        return [];
-    }
-    MerchantMapping[] mappings = check merchantReader->post("/merchants", {raws}, authHeaders(merchantReaderApiKey));
-    return mappings;
 }
 
 # card_offer_agent, the card offer agent (the demo's one agent): gets only the new promotion's ID, reads it,
@@ -70,7 +43,10 @@ public function runCampaign(string sessionId, string promoId, json pastOffers, s
     string startedAt = time:utcToString(began);
     map<string> headers = authHeaders(cardOfferAgentApiKey);
     headers["traceparent"] = string `00-${traceId}-${spanId}-01`;
-    json|error result = cardOfferAgent->post(cardOfferAgentPath, {sessionId, promoId, pastOffers, mode}, headers);
+    // A fresh conversation on every call: the agent keeps memory per sessionId, and a retried activity must not
+    // carry the failed attempt's context.
+    string conversation = string `${sessionId}-${randomHex(4)}`;
+    json|error result = cardOfferAgent->post(cardOfferAgentPath, {sessionId: conversation, promoId, pastOffers, mode}, headers);
     time:Utc ended = time:utcNow();
     string outcome = result is error ? result.message()
         : result is map<json> && result["decisions"] is json[] ? string `${(<json[]>result["decisions"]).length()} customer decision(s)` : "answered";
@@ -199,36 +175,6 @@ function runUsage(string traceId, time:Utc began) returns Usage? {
 isolated function nanos(time:Utc t) returns string {
     [int, decimal] [secs, frac] = t;
     return (secs.toString() + (<int>(frac * 1000000000d)).toString().padZero(9));
-}
-
-// A run takes minutes, but the connection can drop first: a closed connection, or a gateway in front of the
-// agent that gives up early (Choreo Agent Manager's gateway answers 504 after 30 seconds). The agent keeps each
-// run's answer by sessionId and keeps working when the caller goes away, so asking again with the same body
-// returns the same run's answer (waiting while it is still going), never a second run. Up to about 6 minutes.
-function askAgent(string path, json body) returns json|error {
-    json|error result = cardOfferAgent->post(path, body, authHeaders(cardOfferAgentApiKey));
-    foreach int _ in 1 ... 12 {
-        if !isCutShort(result) {
-            break;
-        }
-        result = cardOfferAgent->post(path, body, authHeaders(cardOfferAgentApiKey));
-    }
-    return result;
-}
-
-function isCutShort(json|error result) returns boolean {
-    if result is http:ApplicationResponseError {
-        int status = result.detail().statusCode;
-        return status == 504 || status == 502;
-    }
-    return result is http:ClientError && result.message().includes("closed the connection");
-}
-
-# The Card offer agent (same service as the card offer agent): one bank event or one banker's question in,
-# one insight out ({title, kind, department, summary, why, customers, metrics, evidence, suggestedAction, ...}).
-# Idempotent per sessionId, so a dropped connection is asked again rather than run twice.
-public function runInsight(string sessionId, json event, string? question) returns json|error {
-    return askAgent("/insight", {sessionId, event, question});
 }
 
 // ---- The run's trace in Agent Manager ----
